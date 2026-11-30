@@ -1,0 +1,14 @@
+{
+  "name": "mithila",
+  "title": "Mithila painting",
+  "status": "not_ready",
+  "references": "data/references/mithila",
+  "texture": "none",
+  "subjects": {
+    "train": ["a fish", "a peacock", "an elephant", "a tree with leaves", "a sun with a face", "a lotus flower"],
+    "heldout": ["a turtle", "a bird on a branch"]
+  },
+  "style_prompts": ["a Mithila folk painting", "a Madhubani painting with bold outlines and patterns", "a Mithila painting with a decorative border"],
+  "negative_prompts": ["a blank canvas", "random abstract shapes", "a simple flat clipart icon", "an empty decorative frame", "a photograph", "a child's scribble"],
+  "style_hint": "Use bold black outlines, flat bright colours, a patterned border, and fill empty space with small leaves, dots and lines."
+}

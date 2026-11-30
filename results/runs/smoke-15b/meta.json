@@ -1,0 +1,13 @@
+{
+ "name": "smoke-15b",
+ "method": "smoke",
+ "domain": "oil_landscape",
+ "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+ "notes": "",
+ "created": "2026-11-30T17:45:20+00:00",
+ "adapter": null,
+ "seed": 0,
+ "per_subject": 1,
+ "temperature": 0.8,
+ "max_new_tokens": 1800
+}

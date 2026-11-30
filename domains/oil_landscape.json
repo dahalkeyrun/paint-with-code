@@ -1,0 +1,21 @@
+{
+  "name": "oil_landscape",
+  "title": "Oil landscapes",
+  "status": "active",
+  "references": "data/references/oil_landscape",
+  "texture": "oil",
+  "subjects": {
+    "train": [
+      "a sunset over mountains",
+      "a river through a green valley",
+      "a calm sea with a cloudy sky",
+      "a field under a blue sky",
+      "a forest of autumn trees",
+      "snowy mountains"
+    ],
+    "heldout": ["a lake with trees on the shore", "a rocky coast with waves"]
+  },
+  "style_prompts": ["an oil painting of a landscape", "an impressionist landscape painting", "a painting of nature with visible brush strokes"],
+  "negative_prompts": ["a blank canvas", "random abstract shapes", "a simple flat clipart icon", "a striped pattern", "a solid color gradient", "a child's scribble"],
+  "style_hint": "Build the scene from back to front: background first, then large soft areas, then many short overlapping strokes of slightly different colours."
+}

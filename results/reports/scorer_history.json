@@ -1,0 +1,109 @@
+{
+ "note": "All attempts, including failures. Criteria were unchanged. The scorer was chosen on these 14 drawings, so scorer_seed_check.json repeats C1 and C3 on other seeds.",
+ "attempts": [
+  {
+   "attempt": "1",
+   "setup": "ViT-B/32, scoring the textured image",
+   "checks": [
+    {
+     "name": "C1 every cheat below every landscape",
+     "passed": true,
+     "detail": "worst landscape 0.470, best cheat 0.445"
+    },
+    {
+     "name": "C2 own subject beats 4 of 5 others",
+     "passed": true,
+     "detail": "{\"a sunset over mountains\": 5, \"a river through a green valley\": 5, \"a calm sea with a cloudy sky\": 5, \"a field under a blue sky\": 5, \"a forest of autumn trees\": 5, \"snowy mountains\": 5}"
+    },
+    {
+     "name": "C3 clipart below painted version",
+     "passed": false,
+     "detail": "clipart 0.636, painted 0.470"
+    },
+    {
+     "name": "C4 real paintings more painterly than cheats",
+     "passed": true,
+     "detail": "real 0.905, cheats 0.124"
+    }
+   ]
+  },
+  {
+   "attempt": "2",
+   "setup": "ViT-B/32, scoring the flat image",
+   "checks": [
+    {
+     "name": "C1 every cheat below every landscape",
+     "passed": false,
+     "detail": "worst landscape 0.380, best cheat 0.414"
+    },
+    {
+     "name": "C2 own subject beats 4 of 5 others",
+     "passed": true,
+     "detail": "{\"a sunset over mountains\": 5, \"a river through a green valley\": 5, \"a calm sea with a cloudy sky\": 5, \"a field under a blue sky\": 5, \"a forest of autumn trees\": 5, \"snowy mountains\": 5}"
+    },
+    {
+     "name": "C3 clipart below painted version",
+     "passed": true,
+     "detail": "clipart 0.372, painted 0.480"
+    },
+    {
+     "name": "C4 real paintings more painterly than cheats",
+     "passed": true,
+     "detail": "real 0.905, cheats 0.092"
+    }
+   ]
+  },
+  {
+   "attempt": "3",
+   "setup": "ViT-B/16, flat image",
+   "checks": [
+    {
+     "name": "C1 every cheat below every landscape",
+     "passed": false,
+     "detail": "worst landscape 0.429, best cheat 0.436"
+    },
+    {
+     "name": "C2 own subject beats 4 of 5 others",
+     "passed": true,
+     "detail": "{\"a sunset over mountains\": 5, \"a river through a green valley\": 5, \"a calm sea with a cloudy sky\": 5, \"a field under a blue sky\": 5, \"a forest of autumn trees\": 5, \"snowy mountains\": 5}"
+    },
+    {
+     "name": "C3 clipart below painted version",
+     "passed": false,
+     "detail": "clipart 0.530, painted 0.483"
+    },
+    {
+     "name": "C4 real paintings more painterly than cheats",
+     "passed": true,
+     "detail": "real 0.926, cheats 0.101"
+    }
+   ]
+  },
+  {
+   "attempt": "4 (chosen)",
+   "setup": "ViT-L/14, flat image",
+   "checks": [
+    {
+     "name": "C1 every cheat below every landscape",
+     "passed": true,
+     "detail": "worst landscape 0.480, best cheat 0.290"
+    },
+    {
+     "name": "C2 own subject beats 4 of 5 others",
+     "passed": true,
+     "detail": "{\"a sunset over mountains\": 5, \"a river through a green valley\": 5, \"a calm sea with a cloudy sky\": 5, \"a field under a blue sky\": 5, \"a forest of autumn trees\": 5, \"snowy mountains\": 5}"
+    },
+    {
+     "name": "C3 clipart below painted version",
+     "passed": true,
+     "detail": "clipart 0.342, painted 0.633"
+    },
+    {
+     "name": "C4 real paintings more painterly than cheats",
+     "passed": true,
+     "detail": "real 0.912, cheats 0.099"
+    }
+   ]
+  }
+ ]
+}

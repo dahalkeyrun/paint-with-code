@@ -1,0 +1,8 @@
+{
+ "name": "demo_handwritten",
+ "method": "handwritten",
+ "domain": "oil_landscape",
+ "model": "none",
+ "notes": "Hand-coded drawings for testing the app. Not model output.",
+ "created": "2026-11-30T17:28:39+00:00"
+}

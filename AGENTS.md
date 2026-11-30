@@ -1,0 +1,52 @@
+# Rules for AI agents
+
+Read this file, then `docs/02-progress.md`, then the next unfinished task in `docs/03-plan.md`.
+Also read the `AGENTS.md` inside any folder you edit. If instructions conflict, the user wins, then this file.
+
+## What this project is
+A small model writes SVG. `gate.py` checks it, `render.py` draws it, `scorer.py` scores it,
+GRPO trains on the reward. Deadline: Sunday 6 December 2026, possibly extended 2-3 days.
+
+## Work loop
+1. `git status` and `git pull`. Stop and ask if there are changes you did not make.
+2. Do **one** task from the plan. Run its commands exactly.
+3. Run `uv run pytest`. All tests must pass.
+4. Check the task's "Done when" line with real output, not from memory.
+5. Update `docs/02-progress.md`: what you ran, the real numbers, what failed.
+6. Commit with a short message. Push only if the user asked for it.
+
+## Do
+- Report failures and bad numbers exactly. A negative result is a valid result.
+- Write "not tested" when you did not test something.
+- Give every experiment a new run name. Record model, seed and arguments.
+- Use the same prompt, gate, renderer, scorer and subjects for every method.
+- Ask the user when a decision changes the method, the claims, cost, or sharing.
+
+## Do not
+- **Do not invent** results, scores, ratings, images, sources or citations.
+- Do not edit `results/**` by hand, delete a bad run, or overwrite a run.
+- Do not loosen a check, test or pass criterion to make it pass.
+- Do not change reward weights, prompts or the scorer after the first real training run.
+  If you must, ask first and redo **all** baselines.
+- Do not train on held-out subjects or held-out references. Do not import `evaluator.py` in training.
+- Do not score the textured image. Do not describe the texture as learned.
+- Do not call best-of-N or SFT "RL". Do not call hand-coded drawings or `smoke` runs results.
+- Do not render SVG that did not pass `gate.check`. Never put model SVG into HTML.
+- Do not commit secrets, tokens, model weights, or images without a clear licence.
+- Do not add dependencies, services or paid compute without asking.
+- Do not add AI co-author or "generated with" lines to commits or pull requests.
+- Do not force-push, rewrite history, or change repository visibility.
+
+## Commands
+```bash
+uv sync --all-extras                          # install
+uv run pytest                                 # tests, a few seconds
+uv run python scripts/validate_scorer.py      # about 3 minutes on the laptop
+uv run python -m web.app                      # http://127.0.0.1:8000
+```
+
+## Facts you must not guess
+- Laptop: i5-13500H, 15 GB RAM, no NVIDIA GPU. It is for app, scoring and tests, not training.
+- Scorer: CLIP ViT-L/14, about 0.5 s per image on the laptop CPU.
+- Evaluator: DINOv2-small with held-out references. CSD is derived from CLIP ViT-L/14, so it is **not** independent of the reward.
+- Training is only smoke-tested on CPU. GPU memory, speed and learning are unknown until measured.

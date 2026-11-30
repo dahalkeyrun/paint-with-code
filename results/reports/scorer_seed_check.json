@@ -1,0 +1,39 @@
+{
+ "seeds": [
+  {
+   "seed": 1,
+   "worst_landscape": 0.42953358325640734,
+   "best_cheat": 0.264626626935212,
+   "C1": true,
+   "C3": true,
+   "clipart": 0.3421444216287398,
+   "snow": 0.6569606257065826
+  },
+  {
+   "seed": 2,
+   "worst_landscape": 0.4609609407093424,
+   "best_cheat": 0.3981178991632618,
+   "C1": true,
+   "C3": true,
+   "clipart": 0.3421444216287398,
+   "snow": 0.642180615956462
+  },
+  {
+   "seed": 3,
+   "worst_landscape": 0.469458464882465,
+   "best_cheat": 0.3367717688555664,
+   "C1": true,
+   "C3": true,
+   "clipart": 0.3421444216287398,
+   "snow": 0.619807996580467
+  }
+ ],
+ "evaluator": {
+  "real_train_paintings": 0.5301563805685594,
+  "good": 0.23455803592999777,
+  "cheat": 0.1341556857029597,
+  "weak": 0.1466616839170456,
+  "share_of_good_above_mean_cheat": 1.0
+ },
+ "scorer_ms_per_image_cpu": 500.30189752578735
+}

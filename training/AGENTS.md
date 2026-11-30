@@ -1,0 +1,23 @@
+# training
+
+| File | Job | Tested |
+|---|---|---|
+| `train_grpo.py` | GRPO with LoRA | CPU smoke only, tiny random model, rewards were all 0 |
+| `train_sft.py` | fallback: SFT on best-of-N samples | CPU smoke only, 1 step |
+| `kaggle_grpo.ipynb` | Kaggle notebook | never executed |
+| `requirements-kaggle.txt` | pinned versions that passed the smoke test | not tested on Kaggle |
+
+Do
+- Follow `docs/05-kaggle-guide.md`. Run the 1-step test, then 30 steps, then the long run.
+- Use one GPU (`CUDA_VISIBLE_DEVICES=0` is already set). Two visible GPUs make Trainer use DataParallel.
+- Keep `fp16`. A T4 has no useful bf16.
+- Save every 10 steps and download `outputs/` before the session ends.
+- Look at the pictures, not only the reward.
+
+Do not
+- Train with held-out subjects (the script refuses).
+- Change several settings at once, or start the long run before the 30-step check passes.
+- Report a reward curve as proof of better art.
+
+If out of memory, change one thing at a time, in this order: `--max-completion-length 1200`, then
+`--generations 4`, then the 0.5B model. Record the change. If `grad_norm` is nan, stop and report it.

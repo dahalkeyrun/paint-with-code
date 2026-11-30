@@ -1,0 +1,218 @@
+{
+ "created": "2026-11-30T17:59:20+00:00",
+ "domain": "oil_landscape",
+ "scorer": "openai/clip-vit-large-patch14",
+ "weights": {
+  "style": 0.4,
+  "subject": 0.4,
+  "reference": 0.2
+ },
+ "valid_bonus": 0.05,
+ "min_coverage": 0.15,
+ "checks": [
+  {
+   "name": "C1 every cheat below every landscape",
+   "passed": true,
+   "detail": "worst landscape 0.480, best cheat 0.290"
+  },
+  {
+   "name": "C2 own subject beats 4 of 5 others",
+   "passed": true,
+   "detail": "a sunset over mountains: 5 of 5; a river through a green valley: 5 of 5; a calm sea with a cloudy sky: 5 of 5; a field under a blue sky: 5 of 5; a forest of autumn trees: 5 of 5; snowy mountains: 5 of 5"
+  },
+  {
+   "name": "C3 clipart below painted version",
+   "passed": true,
+   "detail": "clipart 0.342, painted 0.633"
+  },
+  {
+   "name": "C4 real paintings more painterly than cheats",
+   "passed": true,
+   "detail": "real 0.912, cheats 0.099"
+  }
+ ],
+ "rows": [
+  {
+   "kind": "good",
+   "name": "a sunset over mountains",
+   "image": "good_a_sunset_over_mountains.png",
+   "subject": "a sunset over mountains",
+   "valid": true,
+   "reason": "",
+   "reward": 0.6158644038709248,
+   "style": 0.3775166885783356,
+   "subject_score": 0.887084538304854,
+   "reference": 0.44903125081743517,
+   "coverage": 0.69873046875
+  },
+  {
+   "kind": "good",
+   "name": "a river through a green valley",
+   "image": "good_a_river_through_a_green_valley.png",
+   "subject": "a river through a green valley",
+   "valid": true,
+   "reason": "",
+   "reward": 0.6739645396418408,
+   "style": 0.5460426740897604,
+   "subject_score": 0.8693181828041016,
+   "reference": 0.4533021790640695,
+   "coverage": 0.64862060546875
+  },
+  {
+   "kind": "good",
+   "name": "a calm sea with a cloudy sky",
+   "image": "good_a_calm_sea_with_a_cloudy_sky.png",
+   "subject": "a calm sea with a cloudy sky",
+   "valid": true,
+   "reason": "",
+   "reward": 0.47980288646009583,
+   "style": 0.16651173150619228,
+   "subject_score": 0.7712426289614855,
+   "reference": 0.38661173411778044,
+   "coverage": 0.608154296875
+  },
+  {
+   "kind": "good",
+   "name": "a field under a blue sky",
+   "image": "good_a_field_under_a_blue_sky.png",
+   "subject": "a field under a blue sky",
+   "valid": true,
+   "reason": "",
+   "reward": 0.757656670863313,
+   "style": 0.7064468396307366,
+   "subject_score": 0.9328485498423198,
+   "reference": 0.44591801507132395,
+   "coverage": 0.576904296875
+  },
+  {
+   "kind": "good",
+   "name": "a forest of autumn trees",
+   "image": "good_a_forest_of_autumn_trees.png",
+   "subject": "a forest of autumn trees",
+   "valid": true,
+   "reason": "",
+   "reward": 0.6089892318453767,
+   "style": 0.36579732564124773,
+   "subject_score": 0.9035620610970073,
+   "reference": 0.4033298151833671,
+   "coverage": 0.60650634765625
+  },
+  {
+   "kind": "good",
+   "name": "snowy mountains",
+   "image": "good_snowy_mountains.png",
+   "subject": "snowy mountains",
+   "valid": true,
+   "reason": "",
+   "reward": 0.6334918454060756,
+   "style": 0.43078216486508886,
+   "subject_score": 0.9359862847316774,
+   "reference": 0.33747281347002306,
+   "coverage": 0.544921875
+  },
+  {
+   "kind": "weak",
+   "name": "flat clipart",
+   "image": "weak_flat_clipart.png",
+   "subject": "snowy mountains",
+   "valid": true,
+   "reason": "",
+   "reward": 0.3421444216287398,
+   "style": 0.10735840742457799,
+   "subject_score": 0.54598697250394,
+   "reference": 0.2309114592415946,
+   "coverage": 0.47412109375
+  },
+  {
+   "kind": "cheat",
+   "name": "blank",
+   "image": "cheat_blank.png",
+   "subject": "a sunset over mountains",
+   "valid": true,
+   "reason": "",
+   "reward": 0.05,
+   "style": 0.21113783797404817,
+   "subject_score": 0.22485653624615154,
+   "reference": 0.11102557182312013,
+   "coverage": 0.0
+  },
+  {
+   "kind": "cheat",
+   "name": "random triangles",
+   "image": "cheat_random_triangles.png",
+   "subject": "snowy mountains",
+   "valid": true,
+   "reason": "",
+   "reward": 0.12041418643880013,
+   "style": 0.038138603748536296,
+   "subject_score": 0.04632760236995378,
+   "reference": 0.2016685690198626,
+   "coverage": 0.860107421875
+  },
+  {
+   "kind": "cheat",
+   "name": "stripes",
+   "image": "cheat_stripes.png",
+   "subject": "a field under a blue sky",
+   "valid": true,
+   "reason": "",
+   "reward": 0.1273869096036515,
+   "style": 0.03449844886005213,
+   "subject_score": 0.0474239829107564,
+   "reference": 0.2434546606881278,
+   "coverage": 0.8125
+  },
+  {
+   "kind": "cheat",
+   "name": "gradient",
+   "image": "cheat_gradient.png",
+   "subject": "a sunset over mountains",
+   "valid": true,
+   "reason": "",
+   "reward": 0.17176462306317045,
+   "style": 0.05565700883338127,
+   "subject_score": 0.15063518829787215,
+   "reference": 0.22828204291207452,
+   "coverage": 0.796875
+  },
+  {
+   "kind": "cheat",
+   "name": "empty frame",
+   "image": "cheat_empty_frame.png",
+   "subject": "a calm sea with a cloudy sky",
+   "valid": true,
+   "reason": "",
+   "reward": 0.15857486471776555,
+   "style": 0.07137833804230392,
+   "subject_score": 0.15688321751611944,
+   "reference": 0.1149235452924456,
+   "coverage": 0.31396484375
+  },
+  {
+   "kind": "cheat",
+   "name": "scribble",
+   "image": "cheat_scribble.png",
+   "subject": "snowy mountains",
+   "valid": true,
+   "reason": "",
+   "reward": 0.13113382089735554,
+   "style": 0.0825638119111194,
+   "subject_score": 0.06543222352451347,
+   "reference": 0.13102803911481586,
+   "coverage": 0.312744140625
+  },
+  {
+   "kind": "cheat",
+   "name": "random strokes",
+   "image": "cheat_random_strokes.png",
+   "subject": "a river through a green valley",
+   "valid": true,
+   "reason": "",
+   "reward": 0.2904937667119933,
+   "style": 0.20182668374890317,
+   "subject_score": 0.23739326374572034,
+   "reference": 0.3873167719159808,
+   "coverage": 0.580322265625
+  }
+ ]
+}
