@@ -11,6 +11,7 @@ results/runs/*
 !results/runs/demo_handwritten/
 !results/runs/smoke-15b/
 results/ratings.jsonl
+results/scorer_check.jsonl
 outputs/
 checkpoints/
 *.safetensors

@@ -83,3 +83,42 @@ def test_blind_rating(client, monkeypatch, tmp_path):
     assert client.post("/api/rate", json=vote).status_code == 404
     h = client.get("/api/runs").json()["human"]
     assert set(h) == {"base", "grpo"} and sum(t["wins"] for t in h.values()) == 1
+
+
+def make_base(tmp_path, monkeypatch, n=9):
+    monkeypatch.setattr(store, "RUNS", tmp_path)
+    monkeypatch.setattr(web, "CHECKS", tmp_path / "checks.jsonl")
+    store.create_run("b", "base", "oil_landscape", "x")
+    store.create_run("g", "grpo", "oil_landscape", "x")
+    img = Image.new("RGB", (9, 9))
+    rows = [{"subject": S, "valid": True, "reward": i / 10} for i in range(n)]
+    store.append("b", rows, [img] * n, ["r"] * n)
+    store.append("g", rows, [img] * n, ["r"] * n)
+
+
+def test_scorer_check_hides_scores_until_target(client, monkeypatch, tmp_path):
+    make_base(tmp_path, monkeypatch)
+    for i in range(30):
+        p = client.get("/api/check/next?rater=u").json()
+        assert set(p) == {"pair", "subject"}
+        assert client.get(f"/api/rate/{p['pair']}/left.png").status_code == 200
+        left, right = web._pairs[p["pair"]]["left"], web._pairs[p["pair"]]["right"]
+        assert left[1] == right[1] == "b"  # only base pictures
+        assert "agreement" not in client.get("/api/check/summary?rater=u").json()
+        better = "left" if left[2]["reward"] > right[2]["reward"] else "right"
+        choice = "tie" if i == 0 else better if i < 25 else ("right" if better == "left" else "left")
+        vote = {"pair": p["pair"], "choice": choice, "rater": "u"}
+        assert client.post("/api/rate", json=vote).status_code == 404  # not a rating pair
+        assert client.post("/api/check", json=vote).json() == {"saved": True}
+        assert client.post("/api/check", json=vote).status_code == 404
+    s = client.get("/api/check/summary?rater=u").json()
+    assert (s["answered"], s["ties"], s["compared"], s["agree"]) == (30, 1, 29, 24)
+    assert len({frozenset(c["ids"]) for c in web.load_checks()}) == 30  # no repeats
+    assert client.get("/api/check/summary?rater=other").json()["answered"] == 0
+
+
+def test_runs_split_by_subject(client, monkeypatch, tmp_path):
+    make_base(tmp_path, monkeypatch, 2)
+    store.append("b", [{"subject": "a rocky coast with waves", "valid": False, "reward": 0.0}], [None], ["r"])
+    r = next(r for r in client.get("/api/runs").json()["runs"] if r["name"] == "b")
+    assert (r["train"]["n"], r["heldout"]["n"], r["summary"]["n"]) == (2, 1, 3)

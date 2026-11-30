@@ -29,7 +29,7 @@ const note = t => el("div", { class: "note" }, t);
 const show = (...k) => view.replaceChildren(...k);
 const meter = (label, v) => { const i = el("i"); i.style.setProperty("--v", Math.max(0, Math.min(1, v || 0)) * 100 + "%"); return el("div", { class: "meter" }, el("span", {}, label), i, el("span", {}, num(v, 2))); };
 // Header paintings are CC0 works from our own train references, see art/art.json.
-const ART = { gallery: "109239", compare: "93014", try: "84371", tests: "106088", references: "144968", rate: "140338" };
+const ART = { gallery: "109239", compare: "93014", try: "84371", tests: "106088", references: "144968", rate: "140338", check: "93014" };
 const artInfo = fetch("art/art.json").then(r => r.json()).catch(() => []);
 async function hero(page, title, text, extra) {
   const a = (await artInfo).find(x => x.file === ART[page] + ".jpg");
@@ -79,12 +79,12 @@ async function gallery() {
 async function compare() {
   const { runs, human } = await api("/api/runs");
   const real = runs.filter(r => !["handwritten", "smoke", "rollout"].includes(r.method));
-  const row = r => el("tr", {}, [METHOD[r.method], r.name, r.summary.n, pct(r.summary.valid_rate), num(r.summary.reward), num(r.summary.style), num(r.summary.subject_score), num(r.summary.heldout_dino)].map(v => el("td", {}, String(v))));
+  const row = r => [["Train subjects", r.train], ["Held-out subjects", r.heldout]].filter(([, x]) => x.n).map(([g, x]) => el("tr", {}, [METHOD[r.method], r.name, g, x.n, pct(x.valid_rate), num(x.reward), num(x.style), num(x.subject_score), num(x.heldout_dino)].map(v => el("td", {}, String(v)))));
   const h = Object.entries(human);
   page(await hero("compare", "Compare methods", "Training optimises the reward, so a higher reward alone proves nothing. Read it with the held-out score, the valid rate and the blind ratings."),
     real.length ? null : note("No experiment runs yet. Rows below are only setup checks and hand-coded drawings."),
-    el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ["Method", "Run", "Samples", "Valid", "Reward (all)", "Style", "Subject", "Held-out"].map(t => el("th", {}, t)))),
-      el("tbody", {}, (real.length ? real : runs).map(row)))),
+    el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ["Method", "Run", "Subjects", "Samples", "Valid", "Reward (all)", "Style", "Subject", "Held-out"].map(t => el("th", {}, t)))),
+      el("tbody", {}, (real.length ? real : runs).flatMap(row)))),
     el("p", {}, "Style, subject and held-out are averaged over valid samples only. Reward counts rejected samples as 0."),
     el("h2", {}, "Blind human ratings"),
     h.length ? el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ["Method", "Wins", "Comparisons", "Win rate"].map(t => el("th", {}, t)))),
@@ -171,7 +171,25 @@ const label = () => themeBtn.textContent = root.dataset.theme === "dark" ? "Ligh
 themeBtn.addEventListener("click", () => { localStorage.theme = root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; label(); });
 label();
 
-const pages = { gallery, compare, try: tryIt, tests, references, rate };
+async function checkScorer() {
+  const rater = localStorage.rater || "";
+  const [p, sum] = await Promise.all([api(`/api/check/next?rater=${encodeURIComponent(rater)}`), api(`/api/check/summary?rater=${encodeURIComponent(rater)}`)]);
+  const name = el("input", { id: "rater", value: rater, maxLength: 40, onchange: e => { localStorage.rater = e.target.value.trim(); checkScorer(); } });
+  const progress = sum.agreement === undefined ? el("p", {}, `${sum.answered} of ${sum.target} answered. The agreement is shown when you reach ${sum.target}.`)
+    : note(`The scorer agreed with you on ${sum.agree} of ${sum.compared} pairs (${pct(sum.agreement)}); ${sum.ties} ties were left out. This is a small sample. Compare it with the rules in plan T4.`);
+  if (!p.pair) return page(await hero("check", "Check the scorer", "Do you and the scorer prefer the same pictures?"), progress, note("This needs a base run with at least two valid pictures of one subject that you have not answered yet."));
+  const msg = el("div", { "aria-live": "polite" });
+  const vote = async choice => {
+    const r = name.value.trim(); if (!r) { msg.replaceChildren(note("Enter a nickname first.")); name.focus(); return; }
+    localStorage.rater = r;
+    try { await api("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pair: p.pair, choice, rater: r }) }); await checkScorer(); } catch (e) { msg.replaceChildren(note(e.message)); }
+  };
+  const side = s => el("button", { onclick: () => vote(s), "aria-label": `Choose the ${s} painting` }, el("img", { class: "pic", src: `/api/rate/${p.pair}/${s}.png`, alt: "" }));
+  page(await hero("check", `Which is the better painting of ${p.subject}?`, "Scores stay hidden. Choose with your own taste."), el("label", { htmlFor: "rater" }, "Nickname"), name, progress,
+    el("div", { class: "pair" }, side("left"), side("right")), el("button", { class: "act", onclick: () => vote("tie") }, "Too close to call"), msg);
+}
+
+const pages = { gallery, compare, try: tryIt, tests, references, rate, check: checkScorer };
 async function route() {
   const key = location.hash.slice(1).split("?")[0], name = pages[key] ? key : "gallery";
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));

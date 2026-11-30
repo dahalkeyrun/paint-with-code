@@ -1,5 +1,10 @@
 # 2. Progress log (newest first)
 
+## 2026-12-01 - T3 waiting in the Kaggle queue; T4 page and subject split built
+
+- `paintcode-t3` version 1 still showed "Queued" more than 9 minutes after submission. No result, no quota used. Cause not known.
+- New app page **Check scorer** for T4, and Compare now splits train and held-out subjects. 59 tests pass. No human answers exist yet.
+
 ## 2026-12-01 - new display texture, T3 step 1 started
 
 - The old texture drew horizontal stripes and jagged edges. The new one drags paint along the shapes and adds bristle ridges and light.

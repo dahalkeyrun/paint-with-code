@@ -43,7 +43,8 @@ Done when: `base-15b` has 128 samples and the valid rate is written down. **From
 
 ## T4 Human check of the scorer (U)
 1. Look at 30 random pairs of `base-15b` pictures of the same subject **without seeing scores**. Choose the better one.
-   An agent may build a small script or page for this; it must hide scores and save every choice.
+   Use the **Check scorer** page of the app. It hides scores, saves every choice in `results/scorer_check.jsonl` and shows the
+   agreement only after 30 answers.
 2. Compare your choices with the reward order.
 
 Done when: agreement is written down. 70% or more: continue. 55-70%: continue, and state it as a limit.

@@ -30,6 +30,8 @@ MAX_UPLOAD = 8 * 1024 * 1024
 MAX_PIXELS = 40_000_000
 RATED_METHODS = {"base", "best_of_n", "sft", "grpo"}
 RATINGS = ROOT / "results" / "ratings.jsonl"
+CHECKS = ROOT / "results" / "scorer_check.jsonl"
+CHECK_TARGET = 30  # plan T4
 STATIC = Path(__file__).parent / "static"
 
 app = FastAPI(title="Paint with code")
@@ -108,8 +110,14 @@ def wins_by_method() -> dict[str, dict]:
 
 @app.get("/api/runs")
 def runs():
-    return {"runs": [{**store.load_meta(n), "summary": store.summarize(store.load_samples(n))}
-                     for n in store.list_runs()], "human": wins_by_method()}
+    out = []
+    for n in store.list_runs():
+        meta, samples = store.load_meta(n), store.load_samples(n)
+        held = set(load_domain(meta["domain"]).heldout_subjects)
+        out.append({**meta, "summary": store.summarize(samples),
+                    "train": store.summarize([s for s in samples if s["subject"] not in held]),
+                    "heldout": store.summarize([s for s in samples if s["subject"] in held])})
+    return {"runs": out, "human": wins_by_method()}
 
 
 @app.get("/api/runs/{name}")
@@ -227,19 +235,24 @@ def rate_next():
     with _lock:
         while len(_pairs) > 500:
             _pairs.pop(next(iter(_pairs)))
-        _pairs[pid] = {"subject": subject, "domain": domain,
+        _pairs[pid] = {"kind": "rate", "subject": subject, "domain": domain,
                        "left": sides[0], "right": sides[1]}
     return {"pair": pid, "subject": subject}
 
 
 @app.get("/api/rate/{pid}/{side}.png")
 def rate_image(pid: str, side: str):
-    """Opaque address, so a rater cannot see which method made the picture."""
+    """Used by rating and the scorer check. Opaque address, so a rater cannot see which method made the picture."""
     if pid not in _pairs or side not in ("left", "right"):
         raise HTTPException(404)
     _, run_name, s = _pairs[pid][side]
     return FileResponse(store.run_dir(run_name) / "images" / s["image"],
                         headers={"Cache-Control": "no-store"})
+
+
+def _take(pid: str, kind: str) -> dict | None:
+    """Remove and return a pair: one vote per pair. Call with the lock held."""
+    return _pairs.pop(pid) if _pairs.get(pid, {}).get("kind") == kind else None
 
 
 class RateIn(BaseModel):
@@ -251,7 +264,7 @@ class RateIn(BaseModel):
 @app.post("/api/rate")
 def rate(body: RateIn):
     with _lock:
-        p = _pairs.pop(body.pair, None)  # one vote per pair
+        p = _take(body.pair, "rate")
         if p is None:
             raise HTTPException(404, "This pair was already rated. Load the next one.")
         rec = {"time": datetime.now(timezone.utc).isoformat(timespec="seconds"), "rater": body.rater,
@@ -263,6 +276,68 @@ def rate(body: RateIn):
         with open(RATINGS, "a") as f:
             f.write(json.dumps(rec) + "\n")
     return {"saved": True}
+
+
+def load_checks() -> list[dict]:
+    return [json.loads(x) for x in CHECKS.read_text().splitlines()] if CHECKS.exists() else []
+
+
+@app.get("/api/check/next")
+def check_next(rater: str = ""):
+    """T4: a random pair of valid base-model pictures of one subject, scores hidden."""
+    done = {frozenset(c["ids"]) | {c["run"]} for c in load_checks() if c["rater"] == rater}
+    options = []
+    for n in store.list_runs():
+        m = store.load_meta(n)
+        if m["method"] != "base":
+            continue
+        groups: dict[str, list] = {}
+        for s in store.load_samples(n):
+            if s["image"]:
+                groups.setdefault(s["subject"], []).append(s)
+        for subject, g in groups.items():
+            options += [(m, n, subject, a, b) for i, a in enumerate(g) for b in g[i + 1:]
+                        if frozenset((a["id"], b["id"])) | {n} not in done]
+    if not options:
+        return {"pair": None}
+    m, n, subject, a, b = random.choice(options)
+    if random.random() < 0.5:
+        a, b = b, a
+    pid = uuid.uuid4().hex
+    with _lock:
+        while len(_pairs) > 500:
+            _pairs.pop(next(iter(_pairs)))
+        _pairs[pid] = {"kind": "check", "subject": subject, "domain": m["domain"],
+                       "left": ("base", n, a), "right": ("base", n, b)}
+    return {"pair": pid, "subject": subject}
+
+
+@app.post("/api/check")
+def check_vote(body: RateIn):
+    with _lock:
+        p = _take(body.pair, "check")
+        if p is None:
+            raise HTTPException(404, "This pair was already answered. Load the next one.")
+        (_, run_name, a), (_, _, b) = p["left"], p["right"]
+        rec = {"time": datetime.now(timezone.utc).isoformat(timespec="seconds"), "rater": body.rater,
+               "run": run_name, "subject": p["subject"], "ids": [a["id"], b["id"]], "choice": body.choice,
+               "rewards": [a["reward"], b["reward"]]}
+        with open(CHECKS, "a") as f:
+            f.write(json.dumps(rec) + "\n")
+    return {"saved": True}
+
+
+@app.get("/api/check/summary")
+def check_summary(rater: str = ""):
+    """Agreement stays hidden until the rater has finished, so it cannot steer choices."""
+    mine = [c for c in load_checks() if c["rater"] == rater]
+    out = {"answered": len(mine), "target": CHECK_TARGET}
+    if len(mine) >= CHECK_TARGET:
+        used = [c for c in mine if c["choice"] != "tie" and c["rewards"][0] != c["rewards"][1]]
+        agree = sum((c["choice"] == "left") == (c["rewards"][0] > c["rewards"][1]) for c in used)
+        out |= {"ties": sum(c["choice"] == "tie" for c in mine), "compared": len(used), "agree": agree,
+                "agreement": agree / len(used) if used else None}
+    return out
 
 
 app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")

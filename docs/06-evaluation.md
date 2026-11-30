@@ -14,7 +14,7 @@ Report for each method, separately for the 6 train subjects and the 2 held-out s
 3. held-out DINOv2 score of valid samples
 4. blind win rate, with the number of comparisons and raters
 
-The Compare page shows all subjects together. For the split, read `samples.jsonl` by `subject`.
+The Compare page shows train and held-out subjects in separate rows.
 
 ## Blind ratings
 5-10 people, 20 pairs each, nickname only, on the Rate page (your laptop). Do not tell them which method is which. Keep every vote.
