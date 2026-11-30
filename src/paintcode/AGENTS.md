@@ -3,7 +3,7 @@
 | File | Job | Rule |
 |---|---|---|
 | `gate.py` | rebuild SVG from an allowlist | never widen it without a test for the new tag and a user decision |
-| `render.py` | SVG to flat image, then texture | texture seed stays 0; scoring uses the flat image |
+| `render.py` | SVG to flat image, then texture | texture is frozen from the first `base-15b` run; scoring uses the flat image |
 | `scorer.py` | CLIP style, subject, reference, each 0..1 | uses train references only |
 | `reward.py` | the only reward code | invalid = 0; scorer crash must raise, never become 0 |
 | `evaluator.py` | held-out DINOv2 score | never imported by training |

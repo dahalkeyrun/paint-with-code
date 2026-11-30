@@ -10,6 +10,7 @@
 | `best_of_n.py` | pick the best of N from a base run |
 | `evaluate.py` | add the held-out score to runs |
 | `import_rollouts.py` | show training samples in the app |
+| `rerender.py` | redraw saved pictures after a texture change; scores stay |
 | `cases.py` | hand-coded drawings and cheats; not model output |
 
 Do: run from the repository root with `uv run python scripts/NAME.py`. Use new run names.

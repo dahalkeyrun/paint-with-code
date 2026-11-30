@@ -1,5 +1,5 @@
 {
- "created": "2026-11-30T17:59:20+00:00",
+ "created": "2026-11-30T18:29:58+00:00",
  "domain": "oil_landscape",
  "scorer": "openai/clip-vit-large-patch14",
  "weights": {

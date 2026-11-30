@@ -1,5 +1,15 @@
 # 2. Progress log (newest first)
 
+## 2026-12-01 - new display texture, T3 step 1 started
+
+- The old texture drew horizontal stripes and jagged edges. The new one drags paint along the shapes and adds bristle ridges and light.
+  It takes about 0.25 s per picture. It is still added by the renderer and is **not** learned.
+- Scores did not change: `validate_scorer.py` before and after differ by 0.0 on all 14 drawings. All four checks pass.
+- Pictures of `demo_handwritten` and `smoke-15b` were redrawn with `scripts/rerender.py`; their `samples.jsonl` checksums are the same.
+- T3 step 1 was submitted as Kaggle notebook `paintcode-t3` version 1 (`training/kaggle_t3.ipynb`, 48 samples, code 16b44d0). It uses
+  the old texture, so redraw that run after download. **No result yet.**
+- Upload a new dataset version before `base-15b`, so that the baseline uses this texture.
+
 ## 2026-12-01 - T1 and T2 done, new UI
 
 T1: phone verified, GPU T4 x2 and Internet available, quota 30 h per week, 0 used before T2 (Kaggle settings page).
