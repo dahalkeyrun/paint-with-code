@@ -5,8 +5,10 @@
 | `train_grpo.py` | GRPO with LoRA | one step on a Kaggle T4 (T2); learning not tested |
 | `kaggle_t2.ipynb` | the T2 notebook | executed once, passed |
 | `train_sft.py` | fallback: SFT on best-of-N samples | CPU smoke only, 1 step |
-| `kaggle_grpo.ipynb` | Kaggle notebook | never executed |
-| `requirements-kaggle.txt` | pinned versions that passed the smoke test | not tested on Kaggle |
+| `kaggle_t3.ipynb` | T3 step 1, validity check | submitted 2026-12-01, see the progress log |
+| `kaggle_t3b`, `t5`, `t7a`, `t7b` | one notebook per later task | never executed; only their syntax and options are tested |
+| `make_notebooks.py` | writes those four | edit this, not the notebooks |
+| `requirements-kaggle.txt` | pinned versions | worked on Kaggle in T2 |
 
 Do
 - Follow `docs/05-kaggle-guide.md`. Run the 1-step test, then 30 steps, then the long run.

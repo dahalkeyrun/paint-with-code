@@ -25,18 +25,19 @@ Who: **U** = the user must do it, **A** = an AI agent can do it.
 Done when: both options work. If SMS fails today, use free Colab (GPU access is not guaranteed).
 
 ## T2 One GPU step
-1. Follow `05-kaggle-guide.md` sections 1-3, up to notebook cell A.
+1. Follow `05-kaggle-guide.md` sections 1-3, with `kaggle_t2.ipynb`.
 2. Record torch, trl and transformers versions, peak GPU memory, and step time.
 
 Done when: cell A ends without an error and `outputs/k-test1/final` exists.
 If it fails: copy the full error into `02-progress.md`, fix one thing, try again. Memory errors: see `training/AGENTS.md`.
 
 ## T3 Baseline and prompt check
-1. Run `generate.py --run base-try1 --method smoke --split train --per-subject 8` on the GPU.
+1. Run `kaggle_t3.ipynb` (it makes `base-try1`, 48 samples). Submitted on 2026-12-01.
 2. Read every rejection reason. If valid rate is below 50%, the prompt may be changed **once**, for clarity only
    (for example a short example line). Do not change the gate. Then run `base-try2` as `smoke`.
 3. If it is still below 50%: ask the user before trying `Qwen/Qwen2.5-Coder-3B-Instruct` (its licence is not Apache; check it first).
-4. Freeze the prompt. Run the real baseline: notebook cell C (`base-15b`, 16 per subject, all 8 subjects).
+4. **Ask the user to approve the freeze.** Then `uv run python scripts/preflight.py --freeze`, commit, upload a **new dataset version**
+   (guide sections 1-2; the old one has the old texture), and run `kaggle_t3b_baseline.ipynb` (`base-15b`, 16 per subject, all 8 subjects).
 5. Download it and unzip into `results/runs/`. Open it in the app.
 
 Done when: `base-15b` has 128 samples and the valid rate is written down. **From now on the prompt, gate, scorer and weights are frozen.**
@@ -51,7 +52,7 @@ Done when: agreement is written down. 70% or more: continue. 55-70%: continue, a
 Below 55%: stop and ask; training on this reward is not justified. Thirty pairs is a small sample, so say so.
 
 ## T5 30-step GRPO
-1. Notebook cell B (`k-30`, one subject).
+1. `kaggle_t5_grpo30.ipynb` (`k-30`, one subject). The last cells print the numbers you need.
 2. Download, then `uv run python scripts/import_rollouts.py --source outputs/k-30 --run k-30-rollouts`.
 3. In the app, compare steps 0-4 with steps 25-29.
 
@@ -67,13 +68,12 @@ valid rate of both, and an honest sentence about whether the pictures look bette
 | Does not run | T7b |
 
 ## T7a Long GRPO
-Time needed = 100 x step time. If it is more than 9 hours, use fewer steps. Run notebook cell D, download, import rollouts.
+Time needed = 100 x step time. If it is more than 9 hours, use fewer steps. Run `kaggle_t7a_grpo100.ipynb`, download, import rollouts.
 Use the final checkpoint. Do not choose a checkpoint by held-out score.
 
 ## T7b Best-of-N + SFT (fallback, not RL)
-1. `training/train_sft.py --source base-15b --run sft-1` on the GPU.
-2. `generate.py --run sft-1 --method sft --adapter outputs/sft-1/final --per-subject 16`
-3. In the report, write that this is SFT on selected samples and that GRPO was not completed.
+1. Run `kaggle_t7b_sft.ipynb` with the T3 step 4 output as extra input. It trains and then makes 16 samples per subject.
+2. In the report, write that this is SFT on selected samples and that GRPO was not completed.
 
 ## T8 Evaluation
 Follow `06-evaluation.md`.

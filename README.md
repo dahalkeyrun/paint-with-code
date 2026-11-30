@@ -34,7 +34,7 @@ Needs [uv](https://docs.astral.sh/uv/). No GPU is needed for the app. First use 
 
 ```bash
 uv sync --all-extras
-uv run pytest                      # 59 tests
+uv run pytest                      # 70 tests
 uv run python -m web.app           # open http://127.0.0.1:8000
 ```
 
@@ -49,13 +49,13 @@ scorer test results, the reference paintings, and blind human rating.
 |---|---|
 | `src/paintcode/` | gate, renderer, scorer, reward, storage |
 | `scripts/` | download references, validate, generate, evaluate |
-| `training/` | GRPO and SFT, Kaggle notebook |
+| `training/` | GRPO and SFT, one Kaggle notebook per task |
 | `web/` | FastAPI app |
 | `data/references/` | curated paintings with a licence manifest |
 | `domains/` | one JSON file per painting style |
 | `results/` | reports and runs |
 | `docs/` | start at [docs/01-project.md](docs/01-project.md), then the [plan](docs/03-plan.md) |
-| `AGENTS.md` | rules for AI agents; every main folder has its own |
+| `AGENTS.md` | rules for AI agents; every main folder has its own. Handing work to another agent: [handbook](docs/09-agent-handbook.md) |
 
 ## Honest limits
 

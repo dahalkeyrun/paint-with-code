@@ -10,10 +10,11 @@ GRPO trains on the reward. Deadline: Sunday 6 December 2026, possibly extended 2
 ## Work loop
 1. `git status` and `git pull`. Stop and ask if there are changes you did not make.
 2. Do **one** task from the plan. Run its commands exactly.
-3. Run `uv run pytest`. All tests must pass.
+3. Run `uv run python scripts/preflight.py`. It must end with `RESULT: OK to commit`.
 4. Check the task's "Done when" line with real output, not from memory.
 5. Update `docs/02-progress.md`: what you ran, the real numbers, what failed.
-6. Commit with a short message. Push only if the user asked for it.
+6. Commit with a short message. Push only if the user asked for it, with the steps in `docs/09-agent-handbook.md`.
+7. Tell the user: what you ran, real output, what failed, what you did not test.
 
 ## Do
 - Report failures and bad numbers exactly. A negative result is a valid result.
@@ -41,6 +42,7 @@ GRPO trains on the reward. Deadline: Sunday 6 December 2026, possibly extended 2
 ```bash
 uv sync --all-extras                          # install
 uv run pytest                                 # tests, a few seconds
+uv run python scripts/preflight.py            # rules check, before every commit and push
 uv run python scripts/validate_scorer.py      # about 3 minutes on the laptop
 uv run python -m web.app                      # http://127.0.0.1:8000
 ```
@@ -49,4 +51,5 @@ uv run python -m web.app                      # http://127.0.0.1:8000
 - Laptop: i5-13500H, 15 GB RAM, no NVIDIA GPU. It is for app, scoring and tests, not training.
 - Scorer: CLIP ViT-L/14, about 0.5 s per image on the laptop CPU.
 - Evaluator: DINOv2-small with held-out references. CSD is derived from CLIP ViT-L/14, so it is **not** independent of the reward.
-- Training is only smoke-tested on CPU. GPU memory, speed and learning are unknown until measured.
+- T2 ran one GRPO step on a Kaggle T4: 7.2 GB peak and 140 s with 4 generations. 8 generations and learning are not tested.
+- Kaggle user pages need the user. Do not ask for their password or make API tokens.

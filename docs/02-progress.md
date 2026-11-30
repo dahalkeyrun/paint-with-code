@@ -1,5 +1,12 @@
 # 2. Progress log (newest first)
 
+## 2026-12-01 - handoff kit
+
+- `scripts/preflight.py` checks tests, frozen files, edited results, secrets, big files, commit messages and splits. `docs/09-agent-handbook.md` explains who may do what.
+- `kaggle_grpo.ipynb` was replaced by one notebook per task, so Save & Run All cannot start later tasks. The four new ones were **never run on Kaggle**; tests only check syntax and option names.
+- The freeze has **not** been done. The handbook has not been tried with a smaller model.
+- `paintcode-t3` was still "Queued" 16 minutes after submission.
+
 ## 2026-12-01 - T3 waiting in the Kaggle queue; T4 page and subject split built
 
 - `paintcode-t3` version 1 still showed "Queued" more than 9 minutes after submission. No result, no quota used. Cause not known.
