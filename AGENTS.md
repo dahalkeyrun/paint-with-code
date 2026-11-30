@@ -1,6 +1,6 @@
 # Rules for AI agents
 
-Read this file, then `docs/02-progress.md`, then the next unfinished task in `docs/03-plan.md`.
+Read this file, then `docs/10-architecture.md` (diagrams), `docs/02-progress.md`, then the next unfinished task in `docs/03-plan.md`.
 Also read the `AGENTS.md` inside any folder you edit. If instructions conflict, the user wins, then this file.
 
 ## What this project is

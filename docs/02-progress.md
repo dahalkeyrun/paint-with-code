@@ -1,5 +1,11 @@
 # 2. Progress log (newest first)
 
+## 2026-12-01 - architecture diagrams
+
+- `docs/10-architecture.md`: parts, one GRPO step, task order, who and when. A local render check with mermaid-cli was blocked by a
+  permission check, so the drawings were to be checked on GitHub after the push.
+- `paintcode-t3` still "Queued" 29 minutes after submission.
+
 ## 2026-12-01 - handoff kit
 
 - `scripts/preflight.py` checks tests, frozen files, edited results, secrets, big files, commit messages and splits. `docs/09-agent-handbook.md` explains who may do what.

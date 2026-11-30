@@ -43,6 +43,8 @@ uv run python -m web.app           # open http://127.0.0.1:8000
 The app has a gallery, a method comparison, a page to score SVG code or an uploaded image,
 scorer test results, the reference paintings, and blind human rating.
 
+**Diagrams:** [what happens after what, who does what, and when](docs/10-architecture.md)
+
 ## Where things are
 
 | Path | What |
