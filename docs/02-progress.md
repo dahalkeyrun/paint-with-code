@@ -3,7 +3,7 @@
 ## 2026-12-01 - architecture diagrams
 
 - `docs/10-architecture.md`: parts, one GRPO step, task order, who and when. A local render check with mermaid-cli was blocked by a
-  permission check, so the drawings were to be checked on GitHub after the push.
+  permission check. After the push, all five were viewed on GitHub and drew without errors.
 - `paintcode-t3` still "Queued" 29 minutes after submission.
 
 ## 2026-12-01 - handoff kit

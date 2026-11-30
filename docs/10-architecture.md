@@ -1,6 +1,6 @@
 # 10. Architecture: what, who, when
 
-Four pictures: the parts, one training step, the order of tasks, and the calendar.
+Five pictures: the parts, one training step, the order of tasks, the calendar, and a work session.
 Task details are in [03-plan.md](03-plan.md). Live status is in [02-progress.md](02-progress.md).
 
 ## 1. The parts and where they run
