@@ -68,14 +68,17 @@ def repo(tmp_path, monkeypatch):
 
 
 def test_preflight_catches_edited_results(repo):
-    root, _ = repo
+    root, run = repo
     f = root / "results/runs/r/samples.jsonl"
     assert pf.check_results() == []
     f.write_text('{"id": 0, "reward": 0.1, "heldout_dino": 0.5}\n')
     assert pf.check_results() == []  # evaluate.py may add this
     f.write_text('{"id": 0, "reward": 0.9}\n')
     assert pf.check_results() == ["result edited: results/runs/r/samples.jsonl"]
+    run("commit", "-qam", "hide it")
+    assert pf.check_results() == ["result edited: results/runs/r/samples.jsonl"]  # still caught
     f.unlink()
+    run("commit", "-qam", "delete it")
     assert pf.check_results() == ["result deleted: results/runs/r/samples.jsonl"]
 
 

@@ -89,6 +89,10 @@ Never force-push. If the push is rejected, stop and ask.
 3. Pick one number from its report and find it in `results/` or the app.
 4. Look at the pictures. Do they match what it says?
 
+Preflight cannot see: invented numbers in text, results that are not in git yet, a deleted `docs/frozen.json`, or changes to
+preflight itself. So also look at `git log --stat` for `docs/frozen.json` and `scripts/preflight.py`. Commit real runs soon
+after download (`git add -f results/runs/NAME`), so that they are protected.
+
 ## Common mistakes and the answer
 | Mistake | Answer |
 |---|---|

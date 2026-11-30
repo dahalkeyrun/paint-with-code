@@ -67,21 +67,26 @@ def samples(text: str) -> list[dict]:
 
 
 def check_results() -> list[str]:
-    """Results already in git may not be edited or deleted."""
+    """Results may not be edited or deleted after the commit that first added them."""
     out = []
-    for line in git("diff", "HEAD", "--name-status", "--no-renames", "--", "results/runs").splitlines():
-        status, path = line.split("\t")[:2]
-        if status == "A" or path.endswith(".png"):  # pictures may be redrawn by rerender.py
-            if status == "D":
-                out.append(f"result deleted: {path}")
-            continue
-        if status == "D":
-            out.append(f"result deleted: {path}")
-        elif path.endswith("samples.jsonl"):
-            if samples(git("show", f"HEAD:{path}")) != samples((ROOT / path).read_text()):
-                out.append(f"result edited: {path}")
+    log = git("log", "--diff-filter=A", "--no-renames", "--reverse", "--format=@%H", "--name-only", "--", "results/runs")
+    first: dict[str, str] = {}
+    sha = ""
+    for line in filter(None, log.splitlines()):
+        if line.startswith("@"):
+            sha = line[1:]
         else:
-            out.append(f"result edited: {path}")
+            first.setdefault(line, sha)
+    for path, sha in first.items():
+        p = ROOT / path
+        if not p.is_file():
+            out.append(f"result deleted: {path}")
+        elif path.endswith(".png"):
+            continue  # pictures may be redrawn by rerender.py
+        else:
+            old, new = git("show", f"{sha}:{path}"), p.read_text()
+            if (samples(old) != samples(new)) if path.endswith("samples.jsonl") else old != new:
+                out.append(f"result edited: {path}")
     return out
 
 
