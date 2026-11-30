@@ -1,5 +1,31 @@
 # 2. Progress log (newest first)
 
+## 2026-12-01 - T1 and T2 done, new UI
+
+T1: phone verified, GPU T4 x2 and Internet available, quota 30 h per week, 0 used before T2 (Kaggle settings page).
+
+T2: Kaggle notebook `paintcode-t2` version 1 (private), file `training/kaggle_t2.ipynb`, code commit 16b44d0.
+`train_grpo.py --run k-test1 --steps 1 --generations 4` ended without an error and `final` exists.
+
+| Measure | Value |
+|---|---|
+| Versions | Python 3.13, torch 2.11.0+cu130, trl 1.19.0, transformers 5.24.1 |
+| Peak memory, GPU 0 | 7221 MiB with 4 generations (GPU 1 unused) |
+| Step time | 140 s with 4 generations; first step, so it may include one-time costs |
+| Samples | 2 of 4 valid, mean reward 0.042, reward std 0.054 |
+| Length | mean 780, longest 1726 tokens, none cut off at 1800 |
+| grad_norm | 0.0082, finite |
+
+Limits
+- The learning rate of this first step was 0 (warmup), so **no weight was changed**. T2 shows the code runs, not that it learns.
+- 8 generations were not tested. At 140 s, 100 steps would take 3.9 h; with 8 generations it may be more.
+- pip printed dependency conflicts for packages we do not use (for example cudf). Training was not affected.
+- Four samples are too few to estimate the valid rate.
+
+UI: rebuilt with CC0 paintings as headers, light and dark themes. Checked in headless Chromium.
+
+Next: T3.
+
 ## 2026-11-30 - setup by an AI agent
 
 ### Done and checked

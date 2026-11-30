@@ -28,13 +28,25 @@ const METHOD = { handwritten: "Hand-coded test", base: "Base model", best_of_n: 
 const note = t => el("div", { class: "note" }, t);
 const show = (...k) => view.replaceChildren(...k);
 const meter = (label, v) => { const i = el("i"); i.style.setProperty("--v", Math.max(0, Math.min(1, v || 0)) * 100 + "%"); return el("div", { class: "meter" }, el("span", {}, label), i, el("span", {}, num(v, 2))); };
+// Header paintings are CC0 works from our own train references, see art/art.json.
+const ART = { gallery: "109239", compare: "93014", try: "84371", tests: "106088", references: "144968", rate: "140338" };
+const artInfo = fetch("art/art.json").then(r => r.json()).catch(() => []);
+async function hero(page, title, text, extra) {
+  const a = (await artInfo).find(x => x.file === ART[page] + ".jpg");
+  const n = el("section", { class: page === "gallery" ? "hero tall" : "hero" }, el("h1", {}, title), el("p", {}, text),
+    el("div", { class: "row" }, extra || el("span"), a ? el("a", { class: "credit", href: a.source_url, target: "_blank", rel: "noopener noreferrer" }, `${a.artist}, ${a.title}, ${a.date}`) : null));
+  n.style.backgroundImage = `url(art/${ART[page]}.jpg)`;
+  return n;
+}
+const fact = (name, v) => el("div", {}, el("dt", {}, name), el("dd", {}, v));
+const page = (head, ...k) => show(head, el("section", { class: "pad" }, ...k));
 const imgUrl = (run, s) => `/api/runs/${encodeURIComponent(run)}/images/${s.image}`;
 
 function openDetail(meta, s) {
   dialog.replaceChildren(el("div", { class: "sheet" },
     el("div", { class: "two" },
       el("div", {}, s.image ? el("img", { src: imgUrl(meta.name, s), alt: s.subject }) : note(`Rejected: ${s.reason}`)),
-      el("div", {}, el("h1", {}, s.subject), el("p", {}, `${METHOD[meta.method]}, run ${meta.name}, sample ${s.id}`),
+      el("div", {}, el("p", { class: "title" }, s.subject), el("p", {}, `${METHOD[meta.method]}, run ${meta.name}, sample ${s.id}`),
         el("p", { class: "big" }, num(s.reward)), el("p", {}, "Training reward. Useful for comparing, not a measure of art quality."),
         meter("Style", s.style), meter("Subject", s.subject_score), meter("References", s.reference), meter("Coverage", s.coverage),
         el("p", {}, `Held-out score: ${num(s.heldout_dino)}. Shapes: ${s.shapes}.`),
@@ -45,7 +57,7 @@ function openDetail(meta, s) {
 
 async function gallery() {
   const { runs } = await api("/api/runs");
-  if (!runs.length) return show(el("section", { class: "pad" }, el("h1", {}, "Gallery"), note("No runs yet. Create the demo with: .venv/bin/python scripts/make_demo.py")));
+  if (!runs.length) return page(await hero("gallery", "Paintings written as code", "Nothing has been painted yet."), note("No runs yet. Create the demo with: .venv/bin/python scripts/make_demo.py"));
   const wanted = new URLSearchParams(location.hash.split("?")[1]).get("run");
   const order = [...runs].sort((a, b) => b.created.localeCompare(a.created));
   const cur = order.find(r => r.name === wanted) || order[0];
@@ -53,14 +65,15 @@ async function gallery() {
   const pick = el("select", { id: "run", onchange: e => location.hash = `gallery?run=${e.target.value}` },
     order.map(r => el("option", { value: r.name, selected: r.name === cur.name }, `${METHOD[r.method]}: ${r.name}`)));
   const s = cur.summary;
-  show(el("section", { class: "pad wall" }, el("h1", {}, "Paintings written as code"),
-    el("label", { htmlFor: "run" }, "Run"), pick,
-    el("p", {}, `${s.n} samples, ${pct(s.valid_rate)} valid, mean reward ${num(s.reward)}. Model: ${meta.model}.`),
+  const panel = el("div", { class: "panel glass" }, el("div", {}, el("label", { htmlFor: "run" }, "Run"), pick),
+    el("dl", { class: "facts" }, fact("Samples", String(s.n)), fact("Valid", pct(s.valid_rate)), fact("Mean reward", num(s.reward, 2))));
+  page(await hero("gallery", "Paintings written as code", "A small language model writes SVG. The code is the painting. Headers show real oil paintings from our reference set.", panel),
     meta.notes ? note(meta.notes) : null,
-    meta.method === "smoke" ? note("This run only checks that the setup works. Too few samples to be a result.") : null,
+    meta.method === "smoke" ? note("This run only checks that the setup works. It has too few samples to be a result.") : null,
+    meta.model !== "none" ? el("p", {}, `Model: ${meta.model}`) : null,
     el("div", { class: "hang" }, samples.map(x => el("button", { onclick: () => openDetail(meta, x), "aria-label": `${x.subject}, reward ${num(x.reward, 2)}` },
       x.image ? el("img", { class: "pic", src: imgUrl(meta.name, x), alt: "", loading: "lazy" }) : el("div", { class: "pic none" }, `Rejected: ${x.reason}`),
-      el("span", { class: "cap" }, el("b", {}, x.subject), el("span", {}, `Reward ${num(x.reward, 2)}` + (meta.method === "rollout" ? `, step ${x.step}` : ""))))))));
+      el("span", { class: "cap" }, el("b", {}, x.subject), el("span", {}, `Reward ${num(x.reward, 2)}` + (meta.method === "rollout" ? `, step ${x.step}` : "")))))));
 }
 
 async function compare() {
@@ -68,15 +81,14 @@ async function compare() {
   const real = runs.filter(r => !["handwritten", "smoke", "rollout"].includes(r.method));
   const row = r => el("tr", {}, [METHOD[r.method], r.name, r.summary.n, pct(r.summary.valid_rate), num(r.summary.reward), num(r.summary.style), num(r.summary.subject_score), num(r.summary.heldout_dino)].map(v => el("td", {}, String(v))));
   const h = Object.entries(human);
-  show(el("section", { class: "pad" }, el("h1", {}, "Compare methods"),
-    el("p", {}, "Reward is what training optimises, so a higher reward alone proves nothing. Look at the held-out score, the valid rate and the blind ratings together."),
+  page(await hero("compare", "Compare methods", "Training optimises the reward, so a higher reward alone proves nothing. Read it with the held-out score, the valid rate and the blind ratings."),
     real.length ? null : note("No experiment runs yet. Rows below are only setup checks and hand-coded drawings."),
     el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ["Method", "Run", "Samples", "Valid", "Reward (all)", "Style", "Subject", "Held-out"].map(t => el("th", {}, t)))),
       el("tbody", {}, (real.length ? real : runs).map(row)))),
     el("p", {}, "Style, subject and held-out are averaged over valid samples only. Reward counts rejected samples as 0."),
     el("h2", {}, "Blind human ratings"),
     h.length ? el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ["Method", "Wins", "Comparisons", "Win rate"].map(t => el("th", {}, t)))),
-      el("tbody", {}, h.map(([m, t]) => el("tr", {}, [METHOD[m], t.wins, t.comparisons, pct(t.wins / t.comparisons)].map(v => el("td", {}, String(v)))))))) : el("p", {}, "No ratings yet. Collect them on the Rate page.")));
+      el("tbody", {}, h.map(([m, t]) => el("tr", {}, [METHOD[m], t.wins, t.comparisons, pct(t.wins / t.comparisons)].map(v => el("td", {}, String(v)))))))) : el("p", {}, "No ratings yet. Collect them on the Rate page."));
 }
 
 async function tryIt() {
@@ -104,9 +116,9 @@ async function tryIt() {
     const im = el("img", { alt: "Your uploaded image", src: URL.createObjectURL(file.files[0]) });
     return [im, meter("Style", r.style), meter("Subject", r.subject_score), meter("References", r.reference), el("p", {}, `Held-out score: ${num(r.heldout_dino)}`), el("p", {}, "An uploaded image has no code, so it gets no total reward. If it is one of our references, the references score will be high.")];
   }) }, "Score image");
-  show(el("section", { class: "pad" }, el("h1", {}, "Try it"), el("div", { class: "two" },
+  page(await hero("try", "Try the scorer", "Paste drawing code or upload a picture, and see how the scorer judges it."), el("div", { class: "two" },
     el("div", {}, el("h2", {}, "Paste SVG code"), el("label", { htmlFor: "s1" }, "Subject"), s1, el("label", { htmlFor: "code" }, "Code"), code, b1, out1),
-    el("div", {}, el("h2", {}, "Upload an image"), el("p", {}, "JPEG, PNG or WebP up to 8 MB. It is scored on this computer and not saved."), el("label", { htmlFor: "s2" }, "Subject"), s2, el("label", { htmlFor: "file" }, "Image"), file, el("br"), b2, out2))));
+    el("div", {}, el("h2", {}, "Upload an image"), el("p", {}, "JPEG, PNG or WebP up to 8 MB. It is scored on this computer and not saved."), el("label", { htmlFor: "s2" }, "Subject"), s2, el("label", { htmlFor: "file" }, "Image"), file, el("br"), b2, out2)));
 }
 
 async function tests() {
@@ -115,14 +127,14 @@ async function tests() {
   const mark = ok => el("span", { class: ok ? "ok" : "bad" }, ok ? "Pass" : "Fail");
   const table = (heads, rows) => el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, heads.map(t => el("th", {}, t)))), el("tbody", {}, rows)));
   const tr = cells => el("tr", {}, cells.map(c => el("td", {}, c)));
-  show(el("section", { class: "pad" }, el("h1", {}, "Scorer tests"),
-    el("p", {}, "The scorer must rank hand-made landscapes above cheats before it may train a model. These are few and simple drawings: passing is needed but does not prove the score matches human taste."),
+  page(await hero("tests", "Scorer tests", "The scorer has to rank landscapes above cheats before it may train a model."),
+    el("p", {}, "These hand-made drawings are few and simple. Passing is needed, but it does not prove that the score matches human taste."),
     table(["Check", "Result", "Numbers"], v.checks.map(c => tr([c.name, mark(c.passed), c.detail]))),
     el("h2", {}, "Every test drawing"),
     el("p", {}, "Pictures show the display texture. Scores come from the untextured drawing. Each cheat is shown at its best-scoring subject."),
     table(["Picture", "Drawing", "Type", "Subject asked", "Reward", "Style", "Subject", "References"], [...v.rows].sort((a, b) => b.reward - a.reward).map(r => tr([r.image ? el("img", { src: `/api/reports/scorer_validation/images/${encodeURIComponent(r.image)}`, alt: r.name }) : "none", r.name, { good: "Landscape", weak: "Clipart", cheat: "Cheat" }[r.kind], r.subject, num(r.reward), num(r.style), num(r.subject_score), num(r.reference)]))),
     seeds ? [el("h2", {}, "New random seeds"), table(["Seed", "Worst landscape", "Best cheat", "Cheats below", "Clipart below"], seeds.seeds.map(s => tr([String(s.seed), num(s.worst_landscape), num(s.best_cheat), mark(s.C1), mark(s.C3)])))] : null,
-    hist ? [el("h2", {}, "All attempts, including failures"), el("p", {}, hist.note), table(["Attempt", "Setup", "Passed"], hist.attempts.map(a => tr([a.attempt, a.setup, `${a.checks.filter(c => c.passed).length} of ${a.checks.length}`])))] : null));
+    hist ? [el("h2", {}, "All attempts, including failures"), el("p", {}, hist.note), table(["Attempt", "Setup", "Passed"], hist.attempts.map(a => tr([a.attempt, a.setup, `${a.checks.filter(c => c.passed).length} of ${a.checks.length}`])))] : null);
 }
 
 async function references() {
@@ -130,18 +142,17 @@ async function references() {
   const blocks = await Promise.all(domains.map(async d => {
     const refs = await api(`/api/references/${d.name}`);
     const withImg = refs.filter(() => d.references.train > 0);
-    return el("section", { class: "pad wall" }, el("h1", {}, d.title),
-      el("p", {}, `${d.references.train} used in training, ${d.references.heldout} held out for evaluation.`),
-      withImg.length ? el("div", { class: "hang" }, withImg.map(r => el("figure", {},
+    return [el("h2", {}, d.title), el("p", {}, `${d.references.train} used by the scorer in training, ${d.references.heldout} held out for evaluation.`),
+      withImg.length ? el("div", { class: "salon" }, withImg.map(r => el("figure", {},
         el("img", { class: "pic", src: `/api/references/${d.name}/${r.file}`, alt: r.title, loading: "lazy" }),
-        el("span", { class: "cap" }, el("b", {}, r.title), el("span", {}, `${r.artist}, ${r.date}. ${r.license}, ${r.split === "train" ? "training" : "held out"}. `), el("a", { href: r.source_url, target: "_blank", rel: "noopener noreferrer" }, "Source"))))) : note("No images yet. See data/AGENTS.md for how to add them."));
+        el("span", { class: "cap" }, el("b", {}, r.title), el("span", {}, `${r.artist}, ${r.date}. ${r.license}, ${r.split === "train" ? "training" : "held out"}. `), el("a", { href: r.source_url, target: "_blank", rel: "noopener noreferrer" }, "Source"))))) : note("No images yet. See data/AGENTS.md for how to add them.")];
   }));
-  show(...blocks);
+  page(await hero("references", "The paintings it is judged against", "Real oil landscapes. The scorer compares each drawing with them. The model itself never sees them."), ...blocks);
 }
 
 async function rate() {
   const p = await api("/api/rate/next");
-  if (!p.pair) return show(el("section", { class: "pad" }, el("h1", {}, "Rate"), note("Rating needs runs from at least two methods (base, best of N, SFT or GRPO) that painted the same subject.")));
+  if (!p.pair) return page(await hero("rate", "Rate", "Choose the better painting without knowing which method made it."), note("Rating needs runs from at least two methods (base, best of N, SFT or GRPO) that painted the same subject."));
   const name = el("input", { id: "rater", value: localStorage.rater || "", maxLength: 40, onchange: e => localStorage.rater = e.target.value.trim() });
   const msg = el("div", { "aria-live": "polite" });
   const vote = async choice => {
@@ -150,16 +161,22 @@ async function rate() {
     try { await api("/api/rate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pair: p.pair, choice, rater }) }); await rate(); } catch (e) { msg.replaceChildren(note(e.message)); }
   };
   const side = s => el("button", { onclick: () => vote(s), "aria-label": `Choose the ${s} painting` }, el("img", { class: "pic", src: `/api/rate/${p.pair}/${s}.png`, alt: "" }));
-  show(el("section", { class: "pad wall" }, el("h1", {}, `Which is the better painting of ${p.subject}?`),
-    el("label", { htmlFor: "rater" }, "Nickname"), name, el("p", {}, "Click a painting. The method is hidden until you see Compare."),
-    el("div", { class: "pair" }, side("left"), side("right")), el("button", { class: "act", onclick: () => vote("tie") }, "Too close to call"), msg));
+  page(await hero("rate", `Which is the better painting of ${p.subject}?`, "Click the painting you prefer. The method stays hidden."),
+    el("label", { htmlFor: "rater" }, "Nickname"), name,
+    el("div", { class: "pair" }, side("left"), side("right")), el("button", { class: "act", onclick: () => vote("tie") }, "Too close to call"), msg);
 }
+
+const themeBtn = document.getElementById("theme"), root = document.documentElement;
+const label = () => themeBtn.textContent = root.dataset.theme === "dark" ? "Light" : "Dark";
+themeBtn.addEventListener("click", () => { localStorage.theme = root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; label(); });
+label();
 
 const pages = { gallery, compare, try: tryIt, tests, references, rate };
 async function route() {
-  const key = location.hash.slice(1).split("?")[0], page = pages[key] ? key : "gallery";
-  document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  show(el("section", { class: "pad" }, el("p", {}, "Loading.")));
-  try { await pages[page](); } catch (e) { show(el("section", { class: "pad" }, note(e.message))); }
+  const key = location.hash.slice(1).split("?")[0], name = pages[key] ? key : "gallery";
+  document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (!view.firstChild) page(await hero(name, " ", ""), el("p", {}, "Loading."));
+  try { await pages[name](); } catch (e) { page(await hero(name, "Something went wrong", ""), note(e.message)); }
+  scrollTo(0, 0);
 }
 addEventListener("hashchange", route); route();

@@ -6,8 +6,8 @@ Who: **U** = the user must do it, **A** = an AI agent can do it.
 | Task | Day | Who | Status |
 |---|---|---|---|
 | T0 Setup, references, pipeline, app | Mon 30 | A | done |
-| T1 Kaggle access | Mon 30 | U | **to do, blocks everything** |
-| T2 One GPU step | Tue 1 | U+A | to do |
+| T1 Kaggle access | Mon 30 | U | done |
+| T2 One GPU step | Tue 1 | U+A | done |
 | T3 Baseline and prompt check | Tue 1 - Wed 2 | U+A | to do |
 | T4 Human check of the scorer | Wed 2 | U | to do |
 | T5 30-step GRPO | Thu 3 | U+A | to do |

@@ -6,7 +6,7 @@ picture, and reinforcement learning (GRPO) uses that score to improve the model.
 references, prompts and texture.
 
 This is a one-week university pilot study on free hardware.
-**Status: the pipeline and web app work. No model has been trained yet.** See [docs/02-progress.md](docs/02-progress.md).
+**Status: the pipeline, web app and one GPU training step work. No model has been trained yet.** See [docs/02-progress.md](docs/02-progress.md).
 
 ```
 prompt -> small coding model -> SVG code -> safety gate -> render (flat) -> CLIP scorer -> reward
@@ -38,7 +38,7 @@ uv run pytest                      # 57 tests
 uv run python -m web.app           # open http://127.0.0.1:8000
 ```
 
-![Web app](docs/images/app_references.png)
+![Web app](docs/images/app_gallery.png)
 
 The app has a gallery, a method comparison, a page to score SVG code or an uploaded image,
 scorer test results, the reference paintings, and blind human rating.
@@ -61,9 +61,9 @@ scorer test results, the reference paintings, and blind human rating.
 
 - The oil texture is added by the renderer, so it is not evidence of learning. Only the flat drawing is scored.
 - The score is a proxy for taste. A higher reward alone proves nothing.
-- GRPO has only been smoke-tested on CPU with a tiny random model.
+- GRPO has run for one step on a GPU, with learning rate 0 (warmup). Learning is not shown yet.
 
 ## Licences
 
-Oil references are CC0 from the [Cleveland Museum of Art](https://www.clevelandart.org/open-access); see
+Fonts: Young Serif and Instrument Sans (SIL OFL). Oil references and page headers are CC0 from the [Cleveland Museum of Art](https://www.clevelandart.org/open-access); see
 `data/references/oil_landscape/manifest.csv`. The example image above is CC BY 4.0. This project's own code has no licence yet.

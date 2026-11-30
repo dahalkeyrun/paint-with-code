@@ -2,7 +2,8 @@
 
 | File | Job | Tested |
 |---|---|---|
-| `train_grpo.py` | GRPO with LoRA | CPU smoke only, tiny random model, rewards were all 0 |
+| `train_grpo.py` | GRPO with LoRA | one step on a Kaggle T4 (T2); learning not tested |
+| `kaggle_t2.ipynb` | the T2 notebook | executed once, passed |
 | `train_sft.py` | fallback: SFT on best-of-N samples | CPU smoke only, 1 step |
 | `kaggle_grpo.ipynb` | Kaggle notebook | never executed |
 | `requirements-kaggle.txt` | pinned versions that passed the smoke test | not tested on Kaggle |

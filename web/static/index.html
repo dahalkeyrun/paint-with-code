@@ -5,15 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paint with code</title>
 <link rel="icon" href="data:,">
+<link rel="preload" href="fonts/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
 </head>
 <body>
-<header class="bar">
+<header class="bar glass">
   <a class="name" href="#gallery">Paint with code</a>
   <nav aria-label="Sections">
     <a href="#gallery">Gallery</a><a href="#compare">Compare</a><a href="#try">Try it</a>
     <a href="#tests">Scorer tests</a><a href="#references">References</a><a href="#rate">Rate</a>
   </nav>
+  <button id="theme" type="button">Dark</button>
 </header>
 <main id="view" tabindex="-1"></main>
 <dialog id="detail" aria-label="Painting details"></dialog>
