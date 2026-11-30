@@ -20,6 +20,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 # uv only: CPU build of torch for the laptop. Plain pip (Kaggle) ignores this.
 [tool.uv.sources]
