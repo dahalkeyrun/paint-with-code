@@ -1,5 +1,13 @@
 # 2. Progress log (newest first)
 
+## 2026-12-01 - branch `gpu-compare` made
+
+- The user asked for a branch that can run on a GPU before the comparison. It adds prompt v2, `scripts/gpu_compare.py`,
+  `training/kaggle_t3c_compare.ipynb` and `docs/11-gpu-guide.md`. Prompt v1 has the same hash as on `main`.
+- Checked on CPU only: the whole flow with a tiny random model (12 samples, all invalid as expected), rerun skips finished runs,
+  a missing model is reported as failed, no GPU stops cleanly. 77 tests pass. **Not run on a GPU yet.**
+- Qwen2.5-Coder-3B is opt-in, because its research licence is accepted by using it.
+
 ## 2026-12-01 - T3 step 1 result: validity passes, pictures do not
 
 Kaggle `paintcode-t3` version 1 left the queue and ran 792.6 s on T4 x2. Run `base-try1`, method `smoke`, 48 samples, code 16b44d0, seed 0.

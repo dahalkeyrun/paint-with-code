@@ -19,7 +19,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
 from trl import SFTConfig, SFTTrainer  # noqa: E402
 
 from paintcode.config import load_domain  # noqa: E402
-from paintcode.prompts import build_messages  # noqa: E402
+from paintcode.prompts import VERSIONS, build_messages  # noqa: E402
 from paintcode.store import load_meta, load_samples  # noqa: E402
 
 
@@ -30,6 +30,7 @@ def main() -> None:
     ap.add_argument("--model", default="Qwen/Qwen2.5-Coder-1.5B-Instruct")
     ap.add_argument("--top", type=int, default=4, help="best samples kept per train subject")
     ap.add_argument("--epochs", type=float, default=3)
+    ap.add_argument("--prompt", default="v1", choices=VERSIONS)
     ap.add_argument("--cpu-smoke", action="store_true")
     a = ap.parse_args()
     if not a.cpu_smoke and not torch.cuda.is_available():
@@ -39,7 +40,7 @@ def main() -> None:
     for s in load_samples(a.source):
         if s["valid"] and s["subject"] in domain.train_subjects:  # held-out never enters training
             by[s["subject"]].append(s)
-    rows = [{"prompt": build_messages(domain, subj),
+    rows = [{"prompt": build_messages(domain, subj, a.prompt),
              "completion": [{"role": "assistant", "content": s["svg"]}]}
             for subj, ss in by.items()
             for s in sorted(ss, key=lambda s: -s["reward"])[:a.top]]

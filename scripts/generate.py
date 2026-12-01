@@ -13,7 +13,7 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from paintcode.config import load_domain
-from paintcode.prompts import build_messages
+from paintcode.prompts import VERSIONS, build_messages
 from paintcode.reward import score_replies
 from paintcode.scorer import ClipScorer
 from paintcode.store import append, create_run, load_samples, summarize
@@ -21,7 +21,9 @@ from paintcode.store import append, create_run, load_samples, summarize
 
 def load_model(name: str, adapter: str | None, device: str):
     tok = AutoTokenizer.from_pretrained(name, padding_side="left")
-    dtype = torch.float16 if device == "cuda" else torch.bfloat16  # bf16 on CPU: half the RAM
+    # bf16 where the hardware has it (and on CPU, for half the RAM), else fp16 (T4)
+    bf16 = device == "cpu" or torch.cuda.is_bf16_supported(including_emulation=False)
+    dtype = torch.bfloat16 if bf16 else torch.float16
     model = AutoModelForCausalLM.from_pretrained(name, dtype=dtype).to(device)
     if adapter:
         from peft import PeftModel
@@ -31,7 +33,8 @@ def load_model(name: str, adapter: str | None, device: str):
 
 @torch.no_grad()
 def generate(tok, model, messages, n: int, max_new: int, temperature: float) -> list[str]:
-    text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
+                                   enable_thinking=False)  # ignored by models without it
     inputs = tok([text], return_tensors="pt").to(model.device)
     out = model.generate(**inputs, do_sample=True, temperature=temperature, top_p=0.95, top_k=0,
                          num_return_sequences=n, max_new_tokens=max_new,
@@ -51,6 +54,7 @@ def main() -> None:
     ap.add_argument("--max-new-tokens", type=int, default=1800)
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--prompt", default="v1", choices=VERSIONS)
     a = ap.parse_args()
     if a.method in ("sft", "grpo") and not a.adapter:
         ap.error(f"--method {a.method} needs --adapter")
@@ -62,10 +66,10 @@ def main() -> None:
     tok, model = load_model(a.model, a.adapter, device)
     scorer = ClipScorer(domain, device)
     create_run(a.run, a.method, a.domain, a.model, adapter=a.adapter, seed=a.seed,
-               per_subject=a.per_subject, temperature=a.temperature,
+               prompt=a.prompt, dtype=str(model.dtype), per_subject=a.per_subject, temperature=a.temperature,
                max_new_tokens=a.max_new_tokens)
     for s in subjects:
-        replies = generate(tok, model, build_messages(domain, s), a.per_subject,
+        replies = generate(tok, model, build_messages(domain, s, a.prompt), a.per_subject,
                            a.max_new_tokens, a.temperature)
         rows, images = score_replies(replies, [s] * len(replies), domain, scorer)
         append(a.run, rows, images, replies)

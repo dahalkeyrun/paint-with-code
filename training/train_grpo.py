@@ -19,7 +19,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
 from trl import GRPOConfig, GRPOTrainer  # noqa: E402
 
 from paintcode.config import load_domain  # noqa: E402
-from paintcode.prompts import build_messages  # noqa: E402
+from paintcode.prompts import VERSIONS, build_messages  # noqa: E402
 from paintcode.reward import score_replies  # noqa: E402
 from paintcode.scorer import ClipScorer  # noqa: E402
 
@@ -38,6 +38,7 @@ def main() -> None:
     ap.add_argument("--save-steps", type=int, default=10)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--prompt", default="v1", choices=VERSIONS)
     ap.add_argument("--cpu-smoke", action="store_true", help="tiny CPU check of the code path only")
     a = ap.parse_args()
 
@@ -73,7 +74,7 @@ def main() -> None:
         return rewards
 
     count = max(a.steps, len(subjects))
-    data = Dataset.from_list([{"prompt": build_messages(domain, s), "subject": s}
+    data = Dataset.from_list([{"prompt": build_messages(domain, s, a.prompt), "subject": s}
                               for s in (subjects[i % len(subjects)] for i in range(count))])
     tok = AutoTokenizer.from_pretrained(a.model, padding_side="left")
     model = AutoModelForCausalLM.from_pretrained(
