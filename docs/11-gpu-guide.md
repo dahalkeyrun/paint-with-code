@@ -1,7 +1,7 @@
 # 11. GPU guide (branch `gpu-compare`)
 
 This branch adds prompt **v2** (one worked example) and a comparison of base models. `main` is unchanged, and prompt v1 is the same text.
-**The comparison has not been run on a GPU.** The code path was run on CPU with a tiny random model.
+The comparison was started on Kaggle on 2026-12-01; see the progress log for the result.
 
 ## What it compares
 | | v1, current prompt | v2, with example |
@@ -14,7 +14,9 @@ This branch adds prompt **v2** (one worked example) and a comparison of base mod
 must read and decide: https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/blob/main/LICENSE
 
 ## A. Kaggle (tested route for T2 and T3)
-1. `git switch gpu-compare`, then pack and upload a **new version** of the private dataset (`05-kaggle-guide.md` sections 1-2).
+1. `git switch gpu-compare`, then pack only what the GPU needs (a full 20 MB zip got stuck):
+   `git archive --format=zip -o /tmp/paintcode.zip HEAD src scripts domains data training pyproject.toml README.md AGENTS.md`
+   Upload it as a **new version** of the private dataset and confirm "Replace files".
 2. Import `training/kaggle_t3c_compare.ipynb`, GPU T4 x2, Internet on, Save & Run All.
 3. Download `results.zip`, then `unzip -n results.zip` in the repository root.
 

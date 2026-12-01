@@ -1,5 +1,12 @@
 # 2. Progress log (newest first)
 
+## 2026-12-01 - comparison started on Kaggle
+
+- Dataset version 2 (private, 5 MB: src, scripts, domains, data, training, pyproject) from commit ca3fd85. A 20 MB upload got stuck, so
+  web, docs and results were left out; the GPU code does not need them.
+- Notebook `paintcode-t3c` version 1 started at once. `--check` printed READY: 2 x T4, 14.6 GB, no bf16. Two jobs run in parallel.
+- **No result yet.** The 3B model is not included.
+
 ## 2026-12-01 - branch `gpu-compare` made
 
 - The user asked for a branch that can run on a GPU before the comparison. It adds prompt v2, `scripts/gpu_compare.py`,
