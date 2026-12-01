@@ -29,7 +29,7 @@ const note = t => el("div", { class: "note" }, t);
 const show = (...k) => view.replaceChildren(...k);
 const meter = (label, v) => { const i = el("i"); i.style.setProperty("--v", Math.max(0, Math.min(1, v || 0)) * 100 + "%"); return el("div", { class: "meter" }, el("span", {}, label), i, el("span", {}, num(v, 2))); };
 // Header paintings are CC0 works from our own train references, see art/art.json.
-const ART = { gallery: "109239", compare: "93014", try: "84371", tests: "106088", references: "144968", rate: "140338", check: "93014" };
+const ART = { gallery: "109239", compare: "93014", try: "84371", tests: "106088", references: "144968", rate: "140338", check: "93014", live: "106088" };
 const artInfo = fetch("art/art.json").then(r => r.json()).catch(() => []);
 async function hero(page, title, text, extra) {
   const a = (await artInfo).find(x => x.file === ART[page] + ".jpg");
@@ -189,7 +189,51 @@ async function checkScorer() {
     el("div", { class: "pair" }, side("left"), side("right")), el("button", { class: "act", onclick: () => vote("tie") }, "Too close to call"), msg);
 }
 
-const pages = { gallery, compare, try: tryIt, tests, references, rate, check: checkScorer };
+let liveTimer = 0;
+async function live() {
+  const loops = await api("/api/auto");
+  const head = extra => hero("live", "Live", "The computer paints, scores and learns by itself. New pictures appear here.", extra);
+  if (!loops.length) return page(await head(), note("No loop yet. Start one with: python scripts/auto_loop.py --run auto-1"));
+  const wanted = new URLSearchParams(location.hash.split("?")[1]).get("run");
+  const cur = loops.find(l => l.run === wanted) || loops.find(l => l.state === "running") || [...loops].sort((a, b) => b.time.localeCompare(a.time))[0];
+  const meta = (await api(`/api/runs/${encodeURIComponent(cur.run)}`)).meta;
+  const pick = el("select", { id: "loop", onchange: e => location.hash = `live?run=${e.target.value}` }, loops.map(l => el("option", { value: l.run, selected: l.run === cur.run }, l.run)));
+  const facts = el("dl", { class: "facts" }), state = el("div", { class: "note", role: "status" }), body = el("tbody"), feed = el("div", { class: "hang" });
+  const stop = el("button", { class: "act", onclick: async () => {
+    stop.disabled = true;
+    try { await api(`/api/auto/${encodeURIComponent(cur.run)}/stop`, { method: "POST", headers: { "X-Paintcode": "1" } }); stop.textContent = "Stopping after this batch"; } catch (e) { stop.disabled = false; state.textContent = e.message; }
+  } }, "Stop the loop");
+  let last = -1;
+  const card = x => el("button", { onclick: () => openDetail(meta, x), "aria-label": `${x.subject}, reward ${num(x.reward, 2)}` },
+    x.image ? el("img", { class: "pic", src: imgUrl(meta.name, x), alt: "" }) : el("div", { class: "pic none" }, `Rejected: ${x.reason}`),
+    el("span", { class: "cap" }, el("b", {}, x.subject), el("span", {}, `Reward ${num(x.reward, 2)}, round ${x.step}`)));
+  async function update() {
+    const { status: s, samples } = await api(`/api/auto/${encodeURIComponent(cur.run)}?after=${last}`);
+    const r = s.rounds, now = r[r.length - 1], done = now ? now.n : 0;
+    const what = s.state === "running" ? `Now ${s.phase}, ${s.detail}. ` : `${s.state}: ${s.detail}. `;
+    state.textContent = what + `Goal: mean reward ${num(s.target, 2)} over a whole round, at most ${s.limit} rounds.`;
+    facts.replaceChildren(fact("Round", now ? String(now.round) : "0"), fact("Pictures", `${done} of ${s.expected}`), fact("Valid", now ? pct(now.valid / Math.max(1, now.n)) : "none"), fact("Mean reward", now ? num(now.mean, 2) : "none"));
+    body.replaceChildren(...r.map(x => el("tr", {}, [String(x.round), `${x.valid} of ${x.n}`, num(x.mean, 3), num(x.best, 2), pct(x.unique)].map(v => el("td", {}, v)))));
+    stop.hidden = s.state !== "running";
+    for (const x of samples) { feed.prepend(card(x)); last = x.id; }
+    while (feed.children.length > 60) feed.lastChild.remove();
+    return s.state === "running";
+  }
+  const running = await update();
+  page(await head(el("div", { class: "panel glass" }, el("div", {}, el("label", { htmlFor: "loop" }, "Loop"), pick), facts)), state, stop,
+    el("h2", {}, "Score by round"), el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ["Round", "Valid", "Mean reward", "Best", "Different drawings"].map(t => el("th", {}, t)))), body)),
+    el("p", {}, "The score is CLIP, not a person. A rising reward alone does not prove better painting. This is repeated SFT on the best samples, not RL."),
+    el("h2", {}, "Newest pictures"), feed);
+  const tick = async () => {
+    if (!feed.isConnected) return;  // the user went to another page
+    try { if (!await update()) return; } catch (e) { state.textContent = `Connection problem: ${e.message}`; }
+    if (feed.isConnected) liveTimer = setTimeout(tick, 4000);
+  };
+  clearTimeout(liveTimer);
+  if (running) liveTimer = setTimeout(tick, 4000);
+}
+
+const pages = { gallery, live, compare, try: tryIt, tests, references, rate, check: checkScorer };
 async function route() {
   const key = location.hash.slice(1).split("?")[0], name = pages[key] ? key : "gallery";
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));

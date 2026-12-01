@@ -1,5 +1,20 @@
 # 2. Progress log (newest first)
 
+## 2026-12-01 - automatic loop for an RTX 4050 laptop (branch `gpu-compare`)
+
+- The user asked for painting, scoring, learning and the feed to run by themselves. Added `scripts/auto_loop.py`, `src/paintcode/auto.py`,
+  a Live page and `docs/13-auto-loop.md`. It is repeated best-of-N + SFT, **not RL**. GRPO stays on Kaggle (T2: 7.2 GB, laptop GPU: 6 GB).
+- Gate, renderer, scorer, reward, prompts and domain file are unchanged. `generate.py` now scores on the CPU if the GPU has under 10 GB, and
+  `train_sft.py` uses bf16 where the GPU has it (T4: still fp16) and got `--unique` and `--no-checkpoints`.
+- 96 tests pass; the new ones use fake painting and learning.
+- CPU code path test in a throwaway copy, Qwen2.5-Coder-0.5B, 2 per subject, 900 tokens, **one** SFT step. Round 0: 9 of 12 valid, mean 0.089.
+  Round 1 with the adapter: 8 of 12 painted, 5 valid, mean 0.059, then stopped because it was slow. Too few samples, **no sign of improvement**.
+- Kill and `--resume` in the middle of a round worked; the first 12 samples stayed byte-identical. Live page viewed in light and dark.
+- **Scorer warning:** a purple disc with a green disc got 0.34 for "snowy mountains", the best score of round 0. The loop would learn from it.
+- The loop did not reach a stop rule with a real model (only in tests). Out-of-memory fallback and the Stop button in a browser: not tested.
+- **Not tested: any NVIDIA GPU, so memory, speed and `--check` on an RTX 4050 are unknown. Windows not tested.**
+- `git pull` over SSH failed (publickey). `git ls-remote` over the `gh` login showed no new remote commits on `gpu-compare`.
+
 ## 2026-12-01 - optimization, score-preserving only
 
 See `12-optimization.md` for measurements. Scorer start 39.4 s to 0.4 s, repeated scoring 43.6 s to 7.2 s, differences about 1e-6.

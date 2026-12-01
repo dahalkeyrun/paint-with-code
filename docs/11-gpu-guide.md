@@ -22,6 +22,7 @@ must read and decide: https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/blob
 
 ## B. Your own NVIDIA GPU or a lab computer (not tested)
 Do not use `uv sync` there: it installs the CPU build of torch. Needs Linux, Python 3.10-3.13, a recent NVIDIA driver, 10 GB of GPU memory or more.
+With less than 10 GB (RTX 4050 laptop: 6 GB), `generate.py` scores on the CPU; use `--per-subject 2` (not tested). Automatic loop: guide 13.
 ```bash
 git clone -b gpu-compare https://github.com/dahalkeyrun/paint-with-code.git && cd paint-with-code
 python3 -m venv .venv-gpu && . .venv-gpu/bin/activate

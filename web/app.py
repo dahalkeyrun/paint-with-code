@@ -15,14 +15,14 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
-from paintcode import store
+from paintcode import auto, store
 from paintcode.config import REPORTS, ROOT, list_domains, load_domain
 from paintcode.reward import MIN_COVERAGE, WEIGHTS, score_replies
 
@@ -336,6 +336,43 @@ def check_summary(rater: str = ""):
         out |= {"ties": sum(c["choice"] == "tie" for c in mine), "compared": len(used), "agree": agree,
                 "agreement": agree / len(used) if used else None}
     return out
+
+
+@app.get("/api/auto")
+def auto_loops():
+    return [auto.load_status(n) for n in auto.list_loops()]
+
+
+def loop_or_404(name: str) -> dict:
+    try:
+        status = auto.load_status(name)
+    except ValueError:
+        status = None
+    if status is None:
+        raise HTTPException(404, "Loop not found.")
+    return status
+
+
+@app.get("/api/auto/{name}")
+def auto_feed(name: str, after: int = -1):
+    """Status of one loop and its samples newer than `after`, newest last."""
+    status = loop_or_404(name)
+    samples = store.load_samples(name)
+    rounds = status["rounds"]
+    if samples and samples[-1]["step"] >= len(rounds):  # the unfinished round, so that its score moves too
+        rounds = rounds + [auto.round_stats(samples, samples[-1]["step"])]
+    return {"status": status | {"rounds": rounds}, "samples": [s for s in samples if s["id"] > after][-60:]}
+
+
+@app.post("/api/auto/{name}/stop")
+def auto_stop(name: str, x_paintcode: str = Header(default="")):
+    """The header cannot be sent by another website without permission, so no other page can stop a loop."""
+    if x_paintcode != "1":
+        raise HTTPException(403, "Use the Stop button of the Live page.")
+    if loop_or_404(name)["state"] != "running":
+        raise HTTPException(409, "This loop is not running.")
+    auto.stop_path(name).touch()
+    return {"stopping": True}
 
 
 app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")

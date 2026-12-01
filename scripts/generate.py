@@ -55,6 +55,7 @@ def main() -> None:
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--prompt", default="v1", choices=VERSIONS)
+    ap.add_argument("--scorer-device", choices=["cpu", "cuda"], help="default: cpu on GPUs under 10 GB")
     a = ap.parse_args()
     if a.method in ("sft", "grpo") and not a.adapter:
         ap.error(f"--method {a.method} needs --adapter")
@@ -64,9 +65,10 @@ def main() -> None:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.manual_seed(a.seed)
     tok, model = load_model(a.model, a.adapter, device)
-    scorer = ClipScorer(domain, device)
+    small = device == "cuda" and torch.cuda.get_device_properties(0).total_memory < 10 * 2**30
+    scorer = ClipScorer(domain, a.scorer_device or ("cpu" if small else device))
     create_run(a.run, a.method, a.domain, a.model, adapter=a.adapter, seed=a.seed,
-               prompt=a.prompt, dtype=str(model.dtype), per_subject=a.per_subject, temperature=a.temperature,
+               prompt=a.prompt, dtype=str(model.dtype), scorer_device=scorer.device, per_subject=a.per_subject, temperature=a.temperature,
                max_new_tokens=a.max_new_tokens)
     for s in subjects:
         replies = generate(tok, model, build_messages(domain, s, a.prompt), a.per_subject,

@@ -9,6 +9,7 @@
 | `reward.py` | the only reward code | invalid = 0; scorer crash must raise, never become 0 |
 | `evaluator.py` | held-out DINOv2 score | never imported by training |
 | `prompts.py` | one prompt for all methods | changing it invalidates earlier runs |
+| `auto.py` | stop rules and status of the automatic loop | never use held-out data or human ratings |
 | `store.py` | save and load runs | never overwrite a run |
 
 Reward: `0.05 + 0.95 * (0.4 style + 0.4 subject + 0.2 reference) * min(1, coverage / 0.15)`.
