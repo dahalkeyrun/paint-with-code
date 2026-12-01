@@ -10,15 +10,17 @@ from PIL import Image
 from transformers import AutoImageProcessor, AutoModel
 
 from .config import Domain
+from .hub import load
 
 MODEL_ID = "facebook/dinov2-small"
+REVISION = "ed25f3a31f01632728cabb09d1542f84ab7b0056"
 
 
 class HeldoutEvaluator:
     def __init__(self, domain: Domain, device: str = "cpu"):
         self.device = device
-        self.model = AutoModel.from_pretrained(MODEL_ID).to(device).eval()
-        self.proc = AutoImageProcessor.from_pretrained(MODEL_ID)
+        self.model = load(AutoModel, MODEL_ID, REVISION).to(device).eval()
+        self.proc = load(AutoImageProcessor, MODEL_ID, REVISION)
         files = domain.reference_files("heldout")
         if not files:
             raise RuntimeError(f"no heldout references for {domain.name}")

@@ -13,7 +13,7 @@
 Do
 - Follow `docs/05-kaggle-guide.md`. Run the 1-step test, then 30 steps, then the long run.
 - Use one GPU (`CUDA_VISIBLE_DEVICES=0` is already set). Two visible GPUs make Trainer use DataParallel.
-- Keep `fp16`. A T4 has no useful bf16.
+- Leave the precision to the scripts: fp16 on a T4 (no useful bf16), bf16 on RTX 30/40. GPU PC: `docs/14-gpu-pc.md`.
 - Save every 10 steps and download `outputs/` before the session ends.
 - Look at the pictures, not only the reward.
 

@@ -17,6 +17,7 @@ ap = argparse.ArgumentParser(description=__doc__)
 ap.add_argument("runs", nargs="+")
 for name in ap.parse_args().runs:
     texture = load_domain(load_meta(name)["domain"]).texture
+    (run_dir(name) / "images").mkdir(exist_ok=True)  # git has only the code of some runs
     n = 0
     for s in load_samples(name):
         if s["image"]:

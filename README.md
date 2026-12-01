@@ -34,7 +34,7 @@ Needs [uv](https://docs.astral.sh/uv/). No GPU is needed for the app. First use 
 
 ```bash
 uv sync --all-extras
-uv run pytest                      # 70 tests
+uv run pytest                      # 98 tests
 uv run python -m web.app           # open http://127.0.0.1:8000
 ```
 
@@ -42,6 +42,8 @@ uv run python -m web.app           # open http://127.0.0.1:8000
 
 The app has a gallery, a method comparison, a page to score SVG code or an uploaded image,
 scorer test results, the reference paintings, and blind human rating.
+
+**GPU PC:** [setup and order of work](docs/14-gpu-pc.md)
 
 **Diagrams:** [what happens after what, who does what, and when](docs/10-architecture.md)
 

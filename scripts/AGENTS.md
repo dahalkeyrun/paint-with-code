@@ -12,6 +12,9 @@
 | `import_rollouts.py` | show training samples in the app |
 | `rerender.py` | redraw saved pictures after a texture change; scores stay |
 | `preflight.py` | checks the rules; run before every commit and push |
+| `gpu_compare.py` | compare prompts and models on GPUs (branch `gpu-compare`, `docs/11-gpu-guide.md`) |
+| `auto_loop.py` | paint, score, SFT, repeat on one 6 GB GPU; not RL (`docs/13-auto-loop.md`) |
+| `setup_gpu.py` | one command to set up the GPU PC (`docs/14-gpu-pc.md`) |
 | `cases.py` | hand-coded drawings and cheats; not model output |
 
 Do: run from the repository root with `uv run python scripts/NAME.py`. Use new run names.

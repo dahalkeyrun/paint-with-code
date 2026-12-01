@@ -1,5 +1,65 @@
 # 2. Progress log (newest first)
 
+## 2026-12-01 - comparison result, and all work moves to the GPU PC
+
+Kaggle `paintcode-t3c` version 1: success, 1414 s, T4 x2, 24 samples per run. Files: `results/reports/gpu_compare_cmp*`, runs `cmp-*`.
+
+| Run | Valid | Mean reward (rejected 0) | Best | 20-35 shapes | Copied share |
+|---|---|---|---|---|---|
+| cmp-15b-v1 | 14 | 0.068 | 0.380 | 0 | 0.000 |
+| cmp-15b-v2 | 11 | 0.103 | 0.486 | 2 | 0.175 |
+| cmp-q35-2b-v1 | 7 | 0.039 | 0.373 | 2 | 0.000 |
+| cmp-q35-2b-v2 | 12 | 0.125 | 0.428 | 8 | 0.133 |
+
+- All four contact sheets were looked at by the agent: about 2-3 of 24 recognisable in cmp-q35-2b-v2, fewer elsewhere. Below the aim of a quarter.
+  **The user has not judged them.** Small gaps may be chance.
+- Copies of the example: the two q35 fields with 0.37 and 0.26 share 82% and 69% of their shapes with it. 15b-v2 rivers (0.49, 0.44): 29% and 47%.
+- All q35 rejections (17 and 12) were cut off at 1800 tokens. A rough check found a loop in 1 of 29, so the limit seems too low for it.
+- Prompt length: v1 about 210 tokens, v2 about 1230. Peak GPU 5955 and 7237 MiB on the two T4s, with CLIP on the GPU.
+- The user asked to continue on the GPU PC only. Prepared, **not run**: the 2600-token test (`14-gpu-pc.md` step A). It is not a frozen choice.
+- Changed: `setup_gpu.py`; `--batch` and CPU scoring in `generate.py`; `--models`, `--prompts` in `gpu_compare.py`; CPU scoring and bf16 in
+  `train_grpo.py`; `--max-length` in `train_sft.py` (3000 tokens would cut v2 drawings; the loop now uses its limit + 1400).
+  Prompts, gate, renderer, scorer and reward are unchanged.
+- Checked on CPU with a tiny random Qwen3.5: one SFT step, generate with that adapter in batches, one GRPO step. These show the code runs, not learning.
+- The runs `cmp-*` and `base-try1` are in git without pictures, to keep the repository small.
+- Not tested: the GPU PC, `setup_gpu.py` installing on a real NVIDIA machine, Windows.
+
+## 2026-12-01 - automatic loop for an RTX 4050 laptop (branch `gpu-compare`)
+
+- The user asked for painting, scoring, learning and the feed to run by themselves. Added `scripts/auto_loop.py`, `src/paintcode/auto.py`,
+  a Live page and `docs/13-auto-loop.md`. It is repeated best-of-N + SFT, **not RL**. GRPO stays on Kaggle (T2: 7.2 GB, laptop GPU: 6 GB).
+- Gate, renderer, scorer, reward, prompts and domain file are unchanged. `generate.py` now scores on the CPU if the GPU has under 10 GB, and
+  `train_sft.py` uses bf16 where the GPU has it (T4: still fp16) and got `--unique` and `--no-checkpoints`.
+- 96 tests pass; the new ones use fake painting and learning.
+- CPU code path test in a throwaway copy, Qwen2.5-Coder-0.5B, 2 per subject, 900 tokens, **one** SFT step. Round 0: 9 of 12 valid, mean 0.089.
+  Round 1 with the adapter: 8 of 12 painted, 5 valid, mean 0.059, then stopped because it was slow. Too few samples, **no sign of improvement**.
+- Kill and `--resume` in the middle of a round worked; the first 12 samples stayed byte-identical. Live page viewed in light and dark.
+- **Scorer warning:** a purple disc with a green disc got 0.34 for "snowy mountains", the best score of round 0. The loop would learn from it.
+- The loop did not reach a stop rule with a real model (only in tests). Out-of-memory fallback and the Stop button in a browser: not tested.
+- **Not tested: any NVIDIA GPU, so memory, speed and `--check` on an RTX 4050 are unknown. Windows not tested.**
+- `git pull` over SSH failed (publickey). `git ls-remote` over the `gh` login showed no new remote commits on `gpu-compare`.
+
+## 2026-12-01 - optimization, score-preserving only
+
+See `12-optimization.md` for measurements. Scorer start 39.4 s to 0.4 s, repeated scoring 43.6 s to 7.2 s, differences about 1e-6.
+A first attempt (embedding cache alone) barely helped, because the real cost was network checks. 80 tests pass. Branch `gpu-compare` only.
+The Kaggle watcher stopped because the browser disconnected.
+
+## 2026-12-01 - comparison started on Kaggle
+
+- Dataset version 2 (private, 5 MB: src, scripts, domains, data, training, pyproject) from commit ca3fd85. A 20 MB upload got stuck, so
+  web, docs and results were left out; the GPU code does not need them.
+- Notebook `paintcode-t3c` version 1 started at once. `--check` printed READY: 2 x T4, 14.6 GB, no bf16. Two jobs run in parallel.
+- **No result yet.** The 3B model is not included.
+
+## 2026-12-01 - branch `gpu-compare` made
+
+- The user asked for a branch that can run on a GPU before the comparison. It adds prompt v2, `scripts/gpu_compare.py`,
+  `training/kaggle_t3c_compare.ipynb` and `docs/11-gpu-guide.md`. Prompt v1 has the same hash as on `main`.
+- Checked on CPU only: the whole flow with a tiny random model (12 samples, all invalid as expected), rerun skips finished runs,
+  a missing model is reported as failed, no GPU stops cleanly. 77 tests pass. **Not run on a GPU yet.**
+- Qwen2.5-Coder-3B is opt-in, because its research licence is accepted by using it.
+
 ## 2026-12-01 - T3 step 1 result: validity passes, pictures do not
 
 Kaggle `paintcode-t3` version 1 left the queue and ran 792.6 s on T4 x2. Run `base-try1`, method `smoke`, 48 samples, code 16b44d0, seed 0.

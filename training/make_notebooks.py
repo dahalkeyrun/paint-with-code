@@ -69,6 +69,9 @@ assert os.path.exists('results/runs/base-15b/samples.jsonl'), 'add the output of
 
 GEN = "!python scripts/generate.py --run {run} --method {m} --per-subject 16"
 NOTEBOOKS = {
+    "kaggle_t3c_compare": ("T3 comparison of prompts and models. Smoke runs, not results.",
+        ["!python scripts/gpu_compare.py --check", MEM_ON, "!python scripts/gpu_compare.py", MEM_OFF,
+         save("results/runs", "results/reports/gpu_compare*")]),
     "kaggle_t3b_baseline": ("T3 step 4: real baseline, 128 samples. Needs an approved freeze.",
         [GEN.format(run="base-15b", m="base"), report("base-15b"), save("results/runs/base-15b")]),
     "kaggle_t5_grpo30": ("T5: 30 GRPO steps on one subject.",
