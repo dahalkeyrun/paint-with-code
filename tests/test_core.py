@@ -1,4 +1,5 @@
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -143,3 +144,40 @@ def test_store_roundtrip_and_no_overwrite(tmp_path, monkeypatch):
     for bad in ("../x", "A", ""):
         with pytest.raises(ValueError):
             store.run_dir(bad)
+
+
+def test_equal_drawings_are_rendered_once_with_equal_rows(monkeypatch):
+    d = load_domain("oil_landscape")
+    good = GOOD[d.train_subjects[0]](random.Random(1))
+    calls = []
+    real = reward.render
+    monkeypatch.setattr(reward, "render", lambda g, t: calls.append(1) or real(g, t))
+    rows, images = reward.score_replies([good, good, "junk", good], list(d.train_subjects[:4]), d, FakeScorer())
+    assert len(calls) == 1 and [r["valid"] for r in rows] == [True, True, False, True]
+    assert rows[0]["coverage"] == rows[3]["coverage"] and images[0].tobytes() == images[3].tobytes()
+
+
+def test_hub_uses_disk_first_then_downloads():
+    from paintcode.hub import load
+    calls = []
+
+    class Cls:
+        have = False
+
+        @classmethod
+        def from_pretrained(cls, repo, revision, local_files_only=False):
+            calls.append(local_files_only)
+            if local_files_only and not cls.have:
+                raise OSError("not cached")
+            return (repo, revision)
+
+    assert load(Cls, "r", "v") == ("r", "v") and calls == [True, False]
+    Cls.have = True
+    calls.clear()
+    assert load(Cls, "r", "v") == ("r", "v") and calls == [True]
+
+
+def test_model_revisions_are_pinned():
+    for f in ("scorer.py", "evaluator.py"):
+        text = (Path(__file__).parents[1] / "src/paintcode" / f).read_text()
+        assert re.search(r'REVISION = "[0-9a-f]{40}"', text) and "from_pretrained" not in text

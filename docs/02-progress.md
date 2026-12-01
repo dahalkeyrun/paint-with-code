@@ -1,5 +1,11 @@
 # 2. Progress log (newest first)
 
+## 2026-12-01 - optimization, score-preserving only
+
+See `12-optimization.md` for measurements. Scorer start 39.4 s to 0.4 s, repeated scoring 43.6 s to 7.2 s, differences about 1e-6.
+A first attempt (embedding cache alone) barely helped, because the real cost was network checks. 80 tests pass. Branch `gpu-compare` only.
+The Kaggle watcher stopped because the browser disconnected.
+
 ## 2026-12-01 - comparison started on Kaggle
 
 - Dataset version 2 (private, 5 MB: src, scripts, domains, data, training, pyproject) from commit ca3fd85. A 20 MB upload got stuck, so

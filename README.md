@@ -34,7 +34,7 @@ Needs [uv](https://docs.astral.sh/uv/). No GPU is needed for the app. First use 
 
 ```bash
 uv sync --all-extras
-uv run pytest                      # 70 tests
+uv run pytest                      # 80 tests
 uv run python -m web.app           # open http://127.0.0.1:8000
 ```
 

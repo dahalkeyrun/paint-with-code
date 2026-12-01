@@ -224,6 +224,16 @@ def rateable() -> dict[tuple[str, str], dict[str, list]]:
     return {k: v for k, v in out.items() if len(v) > 1}
 
 
+def _new_pair(kind: str, subject: str, domain: str, left: tuple, right: tuple) -> dict:
+    """Remember a pair on the server and give the browser only an opaque id."""
+    pid = uuid.uuid4().hex
+    with _lock:
+        while len(_pairs) > 500:
+            _pairs.pop(next(iter(_pairs)))
+        _pairs[pid] = {"kind": kind, "subject": subject, "domain": domain, "left": left, "right": right}
+    return {"pair": pid, "subject": subject}
+
+
 @app.get("/api/rate/next")
 def rate_next():
     pool = rateable()
@@ -231,13 +241,7 @@ def rate_next():
         return {"pair": None}
     (domain, subject), methods = random.choice(list(pool.items()))
     sides = [(m, *random.choice(methods[m])) for m in random.sample(sorted(methods), 2)]
-    pid = uuid.uuid4().hex
-    with _lock:
-        while len(_pairs) > 500:
-            _pairs.pop(next(iter(_pairs)))
-        _pairs[pid] = {"kind": "rate", "subject": subject, "domain": domain,
-                       "left": sides[0], "right": sides[1]}
-    return {"pair": pid, "subject": subject}
+    return _new_pair("rate", subject, domain, *sides)
 
 
 @app.get("/api/rate/{pid}/{side}.png")
@@ -303,13 +307,7 @@ def check_next(rater: str = ""):
     m, n, subject, a, b = random.choice(options)
     if random.random() < 0.5:
         a, b = b, a
-    pid = uuid.uuid4().hex
-    with _lock:
-        while len(_pairs) > 500:
-            _pairs.pop(next(iter(_pairs)))
-        _pairs[pid] = {"kind": "check", "subject": subject, "domain": m["domain"],
-                       "left": ("base", n, a), "right": ("base", n, b)}
-    return {"pair": pid, "subject": subject}
+    return _new_pair("check", subject, m["domain"], ("base", n, a), ("base", n, b))
 
 
 @app.post("/api/check")

@@ -38,9 +38,9 @@ def append(name: str, rows: list[dict], images: list[Image.Image | None],
            replies: list[str], step: int = 0) -> None:
     d = run_dir(name)
     path = d / "samples.jsonl"
-    n = sum(1 for _ in open(path)) if path.exists() else 0
+    n = len(load_samples(name))
     with open(path, "a") as f:
-        for i, (row, img, reply) in enumerate(zip(rows, images, replies)):
+        for i, (row, img, reply) in enumerate(zip(rows, images, replies, strict=True)):
             rec = {"id": n + i, "step": step, **row, "reply": reply[:30_000], "image": None}
             if img is not None:
                 rec["image"] = f"{n + i:05d}.png"
@@ -54,7 +54,7 @@ def load_meta(name: str) -> dict:
 
 def load_samples(name: str) -> list[dict]:
     path = run_dir(name) / "samples.jsonl"
-    return [json.loads(line) for line in open(path)] if path.exists() else []
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
 
 
 def list_runs() -> list[str]:

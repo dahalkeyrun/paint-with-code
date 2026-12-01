@@ -16,3 +16,4 @@ outputs/
 checkpoints/
 *.safetensors
 .ipynb_checkpoints/
+.cache/

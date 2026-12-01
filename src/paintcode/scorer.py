@@ -9,15 +9,22 @@ The numbers are a proxy. They are not a measure of art quality.
 """
 from __future__ import annotations
 
+import hashlib
 import math
+import os
+from pathlib import Path
 
 import torch
+import transformers
 from PIL import Image
 from transformers import CLIPModel, CLIPProcessor
 
-from .config import Domain
+from .config import ROOT, Domain
+from .hub import load
 
 MODEL_ID = "openai/clip-vit-large-patch14"
+REVISION = "32bd64288804d66eefd0ccbe215aa642df71cc41"
+CACHE = ROOT / ".cache"
 
 
 def _sigmoid(x: float) -> float:
@@ -27,16 +34,36 @@ def _sigmoid(x: float) -> float:
 class ClipScorer:
     def __init__(self, domain: Domain, device: str = "cpu"):
         self.domain, self.device = domain, device
-        self.model = CLIPModel.from_pretrained(MODEL_ID).to(device).eval()
-        self.proc = CLIPProcessor.from_pretrained(MODEL_ID)
+        self.model = load(CLIPModel, MODEL_ID, REVISION).to(device).eval()
+        self.proc = load(CLIPProcessor, MODEL_ID, REVISION)
         files = domain.reference_files("train")
         if not files:
             raise RuntimeError(f"no train references for {domain.name}")
-        self.refs = self.embed_images([Image.open(f).convert("RGB") for f in files])
+        self.refs = self._cached_refs(files)
         self.style = self.embed_texts(list(domain.style_prompts))
         self.negative = self.embed_texts(list(domain.negative_prompts))
         self.subject_text = {s: self.embed_texts([s, f"a painting of {s}"]).mean(0)
                              for s in domain.subjects}
+
+    def _cached_refs(self, files: list[Path]) -> torch.Tensor:
+        """Reference embeddings, recomputed whenever a file, model or library changes."""
+        h = hashlib.sha256(f"{MODEL_ID}|{REVISION}|{transformers.__version__}|{torch.__version__}|{self.device}".encode())
+        for f in files:
+            h.update(f.name.encode() + hashlib.sha256(f.read_bytes()).digest())
+        path = CACHE / f"refs_{h.hexdigest()[:32]}.pt"
+        if path.exists():
+            try:
+                refs = torch.load(path, weights_only=True)
+                if refs.shape[0] == len(files):
+                    return refs
+            except Exception:  # a damaged cache file is simply rebuilt
+                path.unlink(missing_ok=True)
+        refs = self.embed_images([Image.open(f).convert("RGB") for f in files])
+        CACHE.mkdir(exist_ok=True)
+        tmp = path.with_suffix(f".{os.getpid()}.tmp")  # two processes may start together
+        torch.save(refs, tmp)
+        tmp.replace(path)
+        return refs
 
     @torch.no_grad()
     def embed_images(self, images: list[Image.Image], batch: int = 16) -> torch.Tensor:
@@ -71,5 +98,15 @@ class ClipScorer:
             raise ValueError("images and subjects differ in length")
         if not images:
             return []
-        return [self.score_embedding(v, s)
-                for v, s in zip(self.embed_images(images), subjects)]
+        # Embed equal pictures once: tests score one drawing for many subjects.
+        index: dict[tuple, int] = {}
+        unique: list[Image.Image] = []
+        where = []
+        for im in images:
+            key = (im.mode, im.size, hashlib.sha256(im.tobytes()).digest())
+            if key not in index:
+                index[key] = len(unique)
+                unique.append(im)
+            where.append(index[key])
+        vectors = self.embed_images(unique)
+        return [self.score_embedding(vectors[i], s) for i, s in zip(where, subjects, strict=True)]
