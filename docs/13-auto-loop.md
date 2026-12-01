@@ -10,20 +10,10 @@ One command paints, scores, learns and repeats until a stop rule. The **Live** p
 
 This is repeated best-of-N + SFT. It is **not RL**. Runs are saved as training samples and stay out of Compare, Rate and Check scorer.
 Held-out subjects, held-out paintings and DINOv2 are never used. The loop does not write human ratings.
-GRPO stays on Kaggle: T2 used 7.2 GB, and the laptop GPU has 6 GB.
+GRPO is separate: see `14-gpu-pc.md`.
 
-## Install (once)
-Needs Python 3.10-3.13 and a recent NVIDIA driver. Do not use `uv sync` there: it installs the CPU build of torch.
-```bash
-git clone -b gpu-compare https://github.com/dahalkeyrun/paint-with-code.git && cd paint-with-code
-python -m venv .venv-gpu
-. .venv-gpu/bin/activate            # Windows PowerShell: .venv-gpu\Scripts\Activate.ps1
-pip install torch torchvision       # Windows: choose the CUDA command on https://pytorch.org/get-started/locally/
-pip install -r training/requirements-kaggle.txt pillow numpy
-pip install -e ".[web]"
-python scripts/auto_loop.py --check # must end with READY
-```
-Plug in the charger, use performance mode, close games and browsers that use the NVIDIA GPU.
+## Install
+See `14-gpu-pc.md`, section 1.
 
 ## Run
 ```bash
@@ -32,7 +22,7 @@ python scripts/auto_loop.py --run auto-1                                    # th
 python scripts/auto_loop.py --run auto-1 --resume                           # continue after a stop or crash
 ```
 Open http://127.0.0.1:8000/#live. Stop with the button (after the current batch) or Ctrl+C.
-Choose the prompt with `--prompt v2` after the comparison (guide 11). Settings are saved at the start and kept by `--resume`.
+Add the chosen `--model`, `--prompt` and `--max-new-tokens`. Settings are saved at the start and kept by `--resume`.
 
 ## When it stops
 | Rule | Default |

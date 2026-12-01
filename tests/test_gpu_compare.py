@@ -73,3 +73,22 @@ def test_partial_runs_are_not_overwritten(tmp_path, monkeypatch):
     assert gc.state(job, 1) == "done"
     monkeypatch.setattr(sys, "argv", ["x", "--per-subject", "4"])
     assert gc.main() == 1
+
+
+def test_one_model_and_prompt_can_be_chosen(capsys, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["x", "--models", "q35-2b", "--prompts", "v2", "--max-new-tokens", "2600",
+                                      "--prefix", "cmp26", "--dry-run"])
+    assert gc.main() == 0
+    out = capsys.readouterr().out.splitlines()
+    assert len(out) == 1 and "cmp26-q35-2b-v2" in out[0]
+
+
+def test_rerender_works_without_saved_pictures(tmp_path, monkeypatch):
+    import runpy
+    monkeypatch.setattr(store, "RUNS", tmp_path)
+    store.create_run("r", "smoke", "oil_landscape", "m")
+    (tmp_path / "r/images").rmdir()
+    (tmp_path / "r/samples.jsonl").write_text(json.dumps({"reply": EXAMPLE_SVG, "image": "00000.png"}) + "\n")
+    monkeypatch.setattr(sys, "argv", ["x", "r"])
+    runpy.run_path(str(ROOT / "scripts/rerender.py"))
+    assert (tmp_path / "r/images/00000.png").is_file()

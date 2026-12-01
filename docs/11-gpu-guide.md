@@ -22,7 +22,7 @@ must read and decide: https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/blob
 
 ## B. Your own NVIDIA GPU or a lab computer (not tested)
 Do not use `uv sync` there: it installs the CPU build of torch. Needs Linux, Python 3.10-3.13, a recent NVIDIA driver, 10 GB of GPU memory or more.
-With less than 10 GB (RTX 4050 laptop: 6 GB), `generate.py` scores on the CPU; use `--per-subject 2` (not tested). Automatic loop: guide 13.
+With less than 10 GB (RTX 4050 laptop: 6 GB), use guide 14 instead.
 ```bash
 git clone -b gpu-compare https://github.com/dahalkeyrun/paint-with-code.git && cd paint-with-code
 python3 -m venv .venv-gpu && . .venv-gpu/bin/activate
@@ -47,6 +47,9 @@ Download `results.zip` from the Files panel before the session ends.
 
 ## Output
 `results/reports/gpu_compare_cmp.json` (table), one contact sheet PNG per run **including rejected samples**, and logs.
+
+## Result (2026-12-01)
+See the progress log. Follow-up: one model and prompt with a higher limit, guide 14 step A.
 
 ## Choosing
 Look at valid rate, mean reward, copied share and the pictures. **The user** picks. Aim: the subject is recognisable in at least a quarter

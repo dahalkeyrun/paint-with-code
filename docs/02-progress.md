@@ -1,5 +1,29 @@
 # 2. Progress log (newest first)
 
+## 2026-12-01 - comparison result, and all work moves to the GPU PC
+
+Kaggle `paintcode-t3c` version 1: success, 1414 s, T4 x2, 24 samples per run. Files: `results/reports/gpu_compare_cmp*`, runs `cmp-*`.
+
+| Run | Valid | Mean reward (rejected 0) | Best | 20-35 shapes | Copied share |
+|---|---|---|---|---|---|
+| cmp-15b-v1 | 14 | 0.068 | 0.380 | 0 | 0.000 |
+| cmp-15b-v2 | 11 | 0.103 | 0.486 | 2 | 0.175 |
+| cmp-q35-2b-v1 | 7 | 0.039 | 0.373 | 2 | 0.000 |
+| cmp-q35-2b-v2 | 12 | 0.125 | 0.428 | 8 | 0.133 |
+
+- All four contact sheets were looked at by the agent: about 2-3 of 24 recognisable in cmp-q35-2b-v2, fewer elsewhere. Below the aim of a quarter.
+  **The user has not judged them.** Small gaps may be chance.
+- Copies of the example: the two q35 fields with 0.37 and 0.26 share 82% and 69% of their shapes with it. 15b-v2 rivers (0.49, 0.44): 29% and 47%.
+- All q35 rejections (17 and 12) were cut off at 1800 tokens. A rough check found a loop in 1 of 29, so the limit seems too low for it.
+- Prompt length: v1 about 210 tokens, v2 about 1230. Peak GPU 5955 and 7237 MiB on the two T4s, with CLIP on the GPU.
+- The user asked to continue on the GPU PC only. Prepared, **not run**: the 2600-token test (`14-gpu-pc.md` step A). It is not a frozen choice.
+- Changed: `setup_gpu.py`; `--batch` and CPU scoring in `generate.py`; `--models`, `--prompts` in `gpu_compare.py`; CPU scoring and bf16 in
+  `train_grpo.py`; `--max-length` in `train_sft.py` (3000 tokens would cut v2 drawings; the loop now uses its limit + 1400).
+  Prompts, gate, renderer, scorer and reward are unchanged.
+- Checked on CPU with a tiny random Qwen3.5: one SFT step, generate with that adapter in batches, one GRPO step. These show the code runs, not learning.
+- The runs `cmp-*` and `base-try1` are in git without pictures, to keep the repository small.
+- Not tested: the GPU PC, `setup_gpu.py` installing on a real NVIDIA machine, Windows.
+
 ## 2026-12-01 - automatic loop for an RTX 4050 laptop (branch `gpu-compare`)
 
 - The user asked for painting, scoring, learning and the feed to run by themselves. Added `scripts/auto_loop.py`, `src/paintcode/auto.py`,

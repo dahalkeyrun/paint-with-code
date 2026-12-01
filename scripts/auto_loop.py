@@ -30,6 +30,7 @@ from paintcode.store import append, create_run, load_meta, load_samples, run_dir
 ROOT = Path(__file__).resolve().parents[1]
 KEEP = ("model", "domain", "prompt", "per_subject", "batch", "top", "epochs", "temperature",
         "max_new_tokens", "seed", "target")
+PROMPT_TOKENS = 1400  # v2 has about 1230; a cut drawing would teach unclosed svg
 MIN_VRAM = 5.5 * 2**30
 LOCK_PORT = 47613  # held while a loop runs: one loop per computer
 
@@ -126,6 +127,7 @@ def loop(run: str, a: argparse.Namespace) -> int:
                 say(phase="learning", detail=f"before round {rnd}")
                 if call(["training/train_sft.py", "--source", run, "--run", out.name, "--model", m["model"],
                          "--prompt", m["prompt"], "--top", str(m["top"]), "--epochs", str(m["epochs"]),
+                         "--max-length", str(m["max_new_tokens"] + PROMPT_TOKENS),
                          "--unique", "--no-checkpoints", *tiny], log):
                     return failed("learning", log)
                 (out / "DONE").write_text("")

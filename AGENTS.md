@@ -48,6 +48,7 @@ uv run python -m web.app                      # http://127.0.0.1:8000
 ```
 
 ## Facts you must not guess
+- GPU PC: RTX 4050 laptop (6 GB), 16 GB RAM. All tests and work happen there since 2026-12-01 (`docs/14-gpu-pc.md`). Nothing measured there yet.
 - Laptop: i5-13500H, 15 GB RAM, no NVIDIA GPU. It is for app, scoring and tests, not training.
 - Scorer: CLIP ViT-L/14, about 0.5 s per image on the laptop CPU.
 - Evaluator: DINOv2-small with held-out references. CSD is derived from CLIP ViT-L/14, so it is **not** independent of the reward.

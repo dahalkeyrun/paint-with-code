@@ -39,6 +39,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--prompt", default="v1", choices=VERSIONS)
+    ap.add_argument("--scorer-device", choices=["cpu", "cuda"], help="default: cpu on GPUs under 10 GB")
     ap.add_argument("--cpu-smoke", action="store_true", help="tiny CPU check of the code path only")
     a = ap.parse_args()
 
@@ -54,7 +55,10 @@ def main() -> None:
     if not set(subjects) <= set(domain.train_subjects):
         ap.error("subject must be one of the domain's TRAIN subjects")  # never train on held-out
     device = "cpu" if a.cpu_smoke else "cuda"
-    scorer = ClipScorer(domain, device)
+    small = device == "cuda" and torch.cuda.get_device_properties(0).total_memory < 10 * 2**30
+    scorer = ClipScorer(domain, a.scorer_device or ("cpu" if small else device))
+    # bf16 where the hardware has it (RTX 30/40), else fp16 (T4)
+    bf16 = device == "cuda" and torch.cuda.is_bf16_supported(including_emulation=False)
     (out / "rollouts").mkdir(parents=True, exist_ok=True)
 
     def paint_reward(prompts, completions, subject, trainer_state=None, **_):
@@ -78,7 +82,7 @@ def main() -> None:
                               for s in (subjects[i % len(subjects)] for i in range(count))])
     tok = AutoTokenizer.from_pretrained(a.model, padding_side="left")
     model = AutoModelForCausalLM.from_pretrained(
-        a.model, dtype=torch.float32 if a.cpu_smoke else torch.float16)
+        a.model, dtype=torch.float32 if a.cpu_smoke else torch.bfloat16 if bf16 else torch.float16)
     cfg = GRPOConfig(
         output_dir=str(out), max_steps=a.steps, seed=a.seed,
         per_device_train_batch_size=1 if not a.cpu_smoke else a.generations,
@@ -86,7 +90,7 @@ def main() -> None:
         num_generations=a.generations, max_completion_length=a.max_completion_length,
         temperature=a.temperature, top_p=0.95, top_k=0,
         learning_rate=a.lr, lr_scheduler_type="constant_with_warmup", warmup_steps=5,
-        scale_rewards="none", fp16=not a.cpu_smoke, bf16=False,
+        scale_rewards="none", fp16=not a.cpu_smoke and not bf16, bf16=bf16,
         gradient_checkpointing=not a.cpu_smoke, use_cpu=a.cpu_smoke,
         logging_steps=1, save_steps=a.save_steps, save_total_limit=3, report_to="none")
     trainer = GRPOTrainer(
@@ -95,6 +99,8 @@ def main() -> None:
                                task_type="CAUSAL_LM"))
     trainer.train(resume_from_checkpoint=a.resume)
     trainer.save_model(str(out / "final"))
+    if device == "cuda":
+        print(f"peak GPU MiB {torch.cuda.max_memory_allocated() / 2**20:.0f}")
     (out / "log_history.json").write_text(json.dumps(trainer.state.log_history, indent=1))
     (out / "args.json").write_text(json.dumps(vars(a), indent=1))
 

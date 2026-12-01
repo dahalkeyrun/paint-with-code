@@ -1,0 +1,13 @@
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:   0%|          | 1/320 [00:01<07:18,  1.38s/it]Loading weights:  64%|██████▍   | 205/320 [00:01<00:00, 182.08it/s]Loading weights:  88%|████████▊ | 280/320 [00:01<00:00, 190.14it/s]Loading weights: 100%|██████████| 320/320 [00:02<00:00, 153.41it/s]
+Loading weights:   0%|          | 0/590 [00:00<?, ?it/s]Loading weights:  42%|████▏     | 245/590 [00:00<00:00, 2440.09it/s]Loading weights:  83%|████████▎ | 490/590 [00:00<00:00, 2383.76it/s]Loading weights: 100%|██████████| 590/590 [00:00<00:00, 2404.09it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `fused_recurrent_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is not installed. This is correct but much slower; install `flash-linear-attention` for the optimized kernel.
+a sunset over mountains [0.0, 0.0, 0.0, 0.428] ['truncated svg', 'truncated svg', 'truncated svg']
+a river through a green valley [0.0, 0.164, 0.0, 0.13] ['truncated svg', 'truncated svg']
+a calm sea with a cloudy sky [0.196, 0.0, 0.0, 0.0] ['truncated svg', 'truncated svg', 'truncated svg']
+a field under a blue sky [0.263, 0.224, 0.0, 0.367] ['truncated svg']
+a forest of autumn trees [0.064, 0.0, 0.206, 0.0] ['truncated svg', 'truncated svg']
+snowy mountains [0.322, 0.367, 0.264, 0.0] ['truncated svg']
+{'n': 24, 'valid_rate': 0.5, 'reward': 0.12469025747219813, 'style': 0.18889876982633869, 'subject_score': 0.22036514984988712, 'reference': 0.2363638934634981, 'heldout_dino': None}

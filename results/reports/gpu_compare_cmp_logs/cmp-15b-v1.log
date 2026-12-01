@@ -1,0 +1,10 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:   0%|          | 1/338 [00:01<07:45,  1.38s/it]Loading weights:  47%|████▋     | 159/338 [00:01<00:01, 147.10it/s]Loading weights:  72%|███████▏  | 243/338 [00:02<00:00, 146.03it/s]Loading weights:  88%|████████▊ | 296/338 [00:02<00:00, 144.19it/s]Loading weights:  99%|█████████▉| 334/338 [00:02<00:00, 145.48it/s]Loading weights: 100%|██████████| 338/338 [00:02<00:00, 124.83it/s]
+Loading weights:   0%|          | 0/590 [00:00<?, ?it/s]Loading weights:  39%|███▉      | 232/590 [00:00<00:00, 2299.91it/s]Loading weights:  78%|███████▊  | 462/590 [00:00<00:00, 2117.25it/s]Loading weights: 100%|██████████| 590/590 [00:00<00:00, 2433.08it/s]
+a sunset over mountains [0.088, 0.139, 0.061, 0.0] ['not valid xml']
+a river through a green valley [0.094, 0.075, 0.0, 0.0] ['truncated svg', 'tag not allowed: defs']
+a calm sea with a cloudy sky [0.057, 0.108, 0.0, 0.059] ['truncated svg']
+a field under a blue sky [0.38, 0.0, 0.055, 0.0] ['fewer than 5 shapes', 'fewer than 5 shapes']
+a forest of autumn trees [0.0, 0.087, 0.0, 0.164] ['truncated svg', 'truncated svg']
+snowy mountains [0.0, 0.0, 0.177, 0.095] ['truncated svg', 'truncated svg']
+{'n': 24, 'valid_rate': 0.5833333333333334, 'reward': 0.06833857366255726, 'style': 0.08461676250623218, 'subject_score': 0.09713731304735648, 'reference': 0.07044388323414083, 'heldout_dino': None}

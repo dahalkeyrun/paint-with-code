@@ -55,8 +55,11 @@ def main() -> None:
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--prompt", default="v1", choices=VERSIONS)
+    ap.add_argument("--batch", type=int, help="pictures written at once; default: all, or 4 on GPUs under 10 GB")
     ap.add_argument("--scorer-device", choices=["cpu", "cuda"], help="default: cpu on GPUs under 10 GB")
     a = ap.parse_args()
+    if a.per_subject < 1 or (a.batch is not None and a.batch < 1):
+        ap.error("--per-subject and --batch must be at least 1")
     if a.method in ("sft", "grpo") and not a.adapter:
         ap.error(f"--method {a.method} needs --adapter")
     domain = load_domain(a.domain)
@@ -67,15 +70,19 @@ def main() -> None:
     tok, model = load_model(a.model, a.adapter, device)
     small = device == "cuda" and torch.cuda.get_device_properties(0).total_memory < 10 * 2**30
     scorer = ClipScorer(domain, a.scorer_device or ("cpu" if small else device))
+    batch = a.batch or (min(4, a.per_subject) if small else a.per_subject)
     create_run(a.run, a.method, a.domain, a.model, adapter=a.adapter, seed=a.seed,
-               prompt=a.prompt, dtype=str(model.dtype), scorer_device=scorer.device, per_subject=a.per_subject, temperature=a.temperature,
+               prompt=a.prompt, dtype=str(model.dtype), scorer_device=scorer.device, batch=batch, per_subject=a.per_subject, temperature=a.temperature,
                max_new_tokens=a.max_new_tokens)
     for s in subjects:
-        replies = generate(tok, model, build_messages(domain, s, a.prompt), a.per_subject,
-                           a.max_new_tokens, a.temperature)
-        rows, images = score_replies(replies, [s] * len(replies), domain, scorer)
-        append(a.run, rows, images, replies)
-        print(s, [round(r["reward"], 3) for r in rows], [r["reason"] for r in rows if not r["valid"]], flush=True)
+        for start in range(0, a.per_subject, batch):
+            replies = generate(tok, model, build_messages(domain, s, a.prompt), min(batch, a.per_subject - start),
+                               a.max_new_tokens, a.temperature)
+            rows, images = score_replies(replies, [s] * len(replies), domain, scorer)
+            append(a.run, rows, images, replies)
+            print(s, [round(r["reward"], 3) for r in rows], [r["reason"] for r in rows if not r["valid"]], flush=True)
+    if device == "cuda":
+        print(f"peak GPU MiB {torch.cuda.max_memory_allocated() / 2**20:.0f}")
     print(summarize(load_samples(a.run)))
 
 

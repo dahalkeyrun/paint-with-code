@@ -102,7 +102,7 @@ def test_resume_continues_and_never_overwrites(home, monkeypatch):
 
 
 def test_failure_is_reported(home, monkeypatch):
-    store.create_run("auto-t", "rollout", "oil_landscape", "m", loop="auto", per_subject=1, target=1.0)
+    store.create_run("auto-t", "rollout", "oil_landscape", "m", loop="auto", per_subject=1, target=1.0, max_new_tokens=10)
 
     def fail(cmd, log):
         log.parent.mkdir(parents=True, exist_ok=True)

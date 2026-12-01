@@ -31,9 +31,9 @@ MODELS = {"15b": "Qwen/Qwen2.5-Coder-1.5B-Instruct", "q35-2b": "Qwen/Qwen3.5-2B"
 MODEL_3B = {"3b": "Qwen/Qwen2.5-Coder-3B-Instruct"}
 
 
-def make_jobs(models: dict[str, str], prefix: str) -> list[dict]:
+def make_jobs(models: dict[str, str], prefix: str, prompts: tuple[str, ...] = VERSIONS) -> list[dict]:
     return [{"run": f"{prefix}-{key}-{v}", "model": repo, "prompt": v}
-            for key, repo in models.items() for v in VERSIONS]
+            for key, repo in models.items() for v in prompts]
 
 
 def state(job: dict, expected: int) -> str:
@@ -121,7 +121,7 @@ def check_machine(models: dict[str, str]) -> int:
         p = torch.cuda.get_device_properties(i)
         print(f"GPU {i}: {p.name}, {p.total_memory / 2**30:.1f} GB, bf16 {torch.cuda.is_bf16_supported(including_emulation=False)}")
         if p.total_memory < 10 * 2**30:
-            print("  warning: under 10 GB; use fewer --per-subject")
+            print("  under 10 GB: 4 pictures at a time, CLIP on the CPU")
     x = torch.randn(512, 512, device="cuda")
     print("matrix test finite:", bool(torch.isfinite(x @ x).all()))
     from transformers import AutoConfig
@@ -136,16 +136,20 @@ def main() -> int:
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--include-3b", action="store_true")
+    ap.add_argument("--models", nargs="+", choices=[*MODELS, *MODEL_3B], help="only these; naming 3b accepts its licence")
+    ap.add_argument("--prompts", nargs="+", choices=VERSIONS, default=list(VERSIONS))
     ap.add_argument("--per-subject", type=int, default=4)
     ap.add_argument("--max-new-tokens", type=int, default=1800)
     ap.add_argument("--prefix", default="cmp")
     ap.add_argument("--cpu-smoke", metavar="TINY_MODEL", help="code path test on CPU with a tiny model")
     a = ap.parse_args()
     models = {"tiny": a.cpu_smoke} if a.cpu_smoke else MODELS | (MODEL_3B if a.include_3b else {})
+    if a.models:
+        models = {k: (MODELS | MODEL_3B)[k] for k in a.models}
     if a.check:
         return check_machine(models)
     expected = a.per_subject * len(load_domain("oil_landscape").train_subjects)
-    jobs = make_jobs(models, a.prefix)
+    jobs = make_jobs(models, a.prefix, tuple(a.prompts))
     states = {j["run"]: state(j, expected) for j in jobs}
     for j in jobs:
         print(f"{states[j['run']]:8s}{j['run']:22s}{j['model']}  prompt {j['prompt']}  {expected} samples")

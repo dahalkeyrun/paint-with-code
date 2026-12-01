@@ -31,6 +31,7 @@ def main() -> None:
     ap.add_argument("--top", type=int, default=4, help="best samples kept per train subject")
     ap.add_argument("--epochs", type=float, default=3)
     ap.add_argument("--prompt", default="v1", choices=VERSIONS)
+    ap.add_argument("--max-length", type=int, default=3000, help="prompt plus drawing, in tokens")
     ap.add_argument("--unique", action="store_true", help="count identical drawings of one subject once")
     ap.add_argument("--no-checkpoints", action="store_true", help="save only the final adapter")
     ap.add_argument("--cpu-smoke", action="store_true")
@@ -59,7 +60,7 @@ def main() -> None:
     cfg = SFTConfig(
         output_dir=f"outputs/{a.run}", num_train_epochs=a.epochs, max_steps=1 if a.cpu_smoke else -1,
         per_device_train_batch_size=1, gradient_accumulation_steps=4, learning_rate=1e-4,
-        max_length=3000, fp16=not a.cpu_smoke and not bf16, bf16=bf16, use_cpu=a.cpu_smoke,
+        max_length=a.max_length, fp16=not a.cpu_smoke and not bf16, bf16=bf16, use_cpu=a.cpu_smoke,
         gradient_checkpointing=not a.cpu_smoke, logging_steps=1, report_to="none",
         save_strategy="no" if a.no_checkpoints else "steps")
     trainer = SFTTrainer(

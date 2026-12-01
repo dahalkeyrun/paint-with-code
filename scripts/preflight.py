@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "docs" / "frozen.json"
-MIN_TESTS = 96  # raise it when you add tests; never lower it
+MIN_TESTS = 98  # raise it when you add tests; never lower it
 MAX_BYTES = 5_000_000
 # What must not change once the real baseline exists.
 FROZEN = ["src/paintcode/gate.py", "src/paintcode/render.py", "src/paintcode/scorer.py", "src/paintcode/hub.py",
