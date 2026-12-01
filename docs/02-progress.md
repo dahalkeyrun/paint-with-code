@@ -1,5 +1,25 @@
 # 2. Progress log (newest first)
 
+## 2026-12-01 - T3 step 1 result: validity passes, pictures do not
+
+Kaggle `paintcode-t3` version 1 left the queue and ran 792.6 s on T4 x2. Run `base-try1`, method `smoke`, 48 samples, code 16b44d0, seed 0.
+It is in the local app, not in git. Pictures were redrawn with the new texture; scores are from Kaggle.
+
+| Measure | Value |
+|---|---|
+| Valid | 32 of 48 (66.7%); rough 95% range 53-78% |
+| Mean reward, rejected as 0 | 0.078; best 0.40 |
+| Style, subject, reference (valid only) | 0.106, 0.094, 0.068 |
+| Valid per subject (of 8) | sunset 5, river 5, sea 5, field 6, forest 6, snow 5 |
+| Shapes in valid pictures | median 7.5; only 1 of 32 has the requested 20-35 |
+| Rejections | `defs` tag 7, truncated 5, number out of range 2, bad transform 1, fewer than 5 shapes 1 |
+| Reward std inside a subject | 0.036 to 0.120 |
+
+- All 5 truncated replies were cut off while repeating themselves.
+- All 32 pictures were looked at. Almost none reads as the requested landscape. They are a few loose shapes.
+- The 50% rule of T3 is met, so the plan says freeze. **The freeze was not done.** The pictures suggest the model or prompt is too weak
+  for RL and for T4. The prompt and model are Red items, so this waits for the user.
+
 ## 2026-12-01 - architecture diagrams
 
 - `docs/10-architecture.md`: parts, one GRPO step, task order, who and when. A local render check with mermaid-cli was blocked by a
