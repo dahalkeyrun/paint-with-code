@@ -3,7 +3,7 @@
   uv run python scripts/build_mithila.py             # use the originals in data/candidates/mithila/originals
   uv run python scripts/build_mithila.py --download  # fetch missing originals first, slowly
 
-Writes data/references/mithila/{train,heldout}/<id>.jpg (not in git), manifest.csv and research/images/CREDITS.md.
+Writes data/references/mithila/{train,heldout}/<id>.jpg, manifest.csv and research/images/CREDITS.md.
 `corners` holds the painting's corners as fractions of width and height: top-left, bottom-left, bottom-right, top-right.
 """
 from __future__ import annotations
@@ -76,13 +76,17 @@ def straighten(raw: Image.Image, corners: str) -> Image.Image:
 def credits(rows: list[dict]) -> str:
     out = ["# Image credits", "", "Made by `scripts/build_mithila.py` from `data/curation/mithila.csv`. Do not edit by hand.", "",
            "Thank you to every artist. \"unknown\" means the source does not name the painter: if you know who painted it, tell us.",
-           "A free licence on a photo does not always cover the painting in it; the note says where this is unclear.", ""]
+           "A free licence on a photo does not always cover the painting in it; the note says where this is unclear.", "",
+           "The pictures are in `data/references/mithila/`. **We changed them:** resized to at most 1024 px, and some cropped or straightened.",
+           "Each picture keeps its own licence, listed below; the licence of this project's code does not apply to them.",
+           "The CC BY-NC-SA pictures may not be used commercially.",
+           "Is this your work and you want it removed or credited differently? Open an issue on this repository and we will do it.", ""]
     for split, name in (("train", "Used in training"), ("heldout", "Held out for evaluation")):
         rs = [r for r in rows if r["decision"] == "keep" and r["split"] == split]
         out += [f"## {name} ({len(rs)})", "", "| ID | Painting | Artist | Origin | Photo or collection | Licence | Note |", "|---|---|---|---|---|---|---|"]
         for r in rs:
             c = {k: v.replace("|", "/") for k, v in r.items()}
-            out.append(f"| {c['id']} | [{c['title']}]({r['source_url']}) | {c['artist']} | {c['origin']} | {c['credit']} | {c['license']} | {c['rights_note']} |")
+            out.append(f"| {c['id']} | [{c['title']}]({r['source_url']}) | {c['artist']} | {c['origin']} | {c['credit']} | [{c['license']}]({r['license_url']}) | {c['rights_note']} |")
         out.append("")
     return "\n".join(out)
 

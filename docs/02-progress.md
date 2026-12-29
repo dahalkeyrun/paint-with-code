@@ -3,7 +3,8 @@
 ## 2026-12-30 - Mithila: everything except the GPU part
 
 Pictures: 36 paintings kept, 26 for training and 10 held out. 8 have a named artist or studio (Bharti Dayal, Bhuvana Meenakshi, Janakpur Art, Sunaina Thakur); for the other 28 the source gives no name. 3 are recorded as made in Nepal.
-Labels were made by eye by an AI agent; no person has checked them. Not used although found: six Janakpur Women's Development
+Labels were made by eye by an AI agent; no person has checked them.
+The user asked to put the 36 pictures in the public repository; credits, licences and a removal note are in `research/images/CREDITS.md`. Not used although found: six Janakpur Women's Development
 Center works on Commons, because their "copyright expired" tags cannot be right for living painters.
 
 Added: rules, pairwise judge, three rewards, Mithila test drawings and cheats, 35B loading (bf16, several GPUs, optional 4-bit), a stop if LoRA

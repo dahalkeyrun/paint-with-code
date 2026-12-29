@@ -6,7 +6,6 @@ __pycache__/
 *.pem
 data/candidates/
 data/uploads/
-data/references/mithila/**/*.jpg
 results/runs/*
 !results/runs/demo_handwritten/
 !results/runs/smoke-15b/
