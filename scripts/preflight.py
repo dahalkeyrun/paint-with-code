@@ -16,15 +16,20 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from build_mithila import load_table  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "docs" / "frozen.json"
-MIN_TESTS = 70  # raise it when you add tests; never lower it
+MIN_TESTS = 93  # raise it when you add tests; never lower it
 MAX_BYTES = 5_000_000
 # What must not change once the real baseline exists.
 FROZEN = ["src/paintcode/gate.py", "src/paintcode/render.py", "src/paintcode/scorer.py",
           "src/paintcode/reward.py", "src/paintcode/evaluator.py", "src/paintcode/prompts.py",
           "domains/oil_landscape.json", "data/curation/oil_landscape.json",
-          "data/references/oil_landscape/manifest.csv", "scripts/validate_scorer.py", "scripts/cases.py"]
+          "data/references/oil_landscape/manifest.csv", "scripts/validate_scorer.py", "scripts/cases.py",
+          "src/paintcode/rules.py", "src/paintcode/judge.py", "src/paintcode/arms.py", "domains/mithila.json",
+          "data/curation/mithila.csv", "data/references/mithila/manifest.csv", "scripts/validate_mithila.py",
+          "scripts/mithila_cases.py"]
 WEIGHTS = (".safetensors", ".bin", ".pt", ".pth", ".gguf", ".ckpt")
 SECRET = re.compile(r"hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}"
                     r"|sk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY")
@@ -116,7 +121,12 @@ def check_commits() -> list[str]:
 def check_splits() -> list[str]:
     cur = json.loads((ROOT / "data/curation/oil_landscape.json").read_text())
     both = set(cur["train"]) & set(cur["heldout"])
-    return [f"images in both splits: {sorted(both)}"] if both else []
+    out = [f"images in both splits: {sorted(both)}"] if both else []
+    try:
+        load_table()
+    except ValueError as e:
+        out.append(f"Mithila table: {e}")
+    return out
 
 
 CHECKS = {"tests": check_tests, "frozen files": check_frozen, "results untouched": check_results,

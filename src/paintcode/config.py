@@ -25,6 +25,7 @@ class Domain:
     style_prompts: tuple[str, ...]
     negative_prompts: tuple[str, ...]
     style_hint: str
+    shapes: str = "20 to 35"  # asked for in the prompt
 
     @property
     def subjects(self) -> tuple[str, ...]:
@@ -45,7 +46,7 @@ def load_domain(name: str) -> Domain:
     d = json.loads(path.read_text())
     return Domain(d["name"], d["title"], d["status"], ROOT / d["references"], d["texture"],
                   tuple(d["subjects"]["train"]), tuple(d["subjects"]["heldout"]),
-                  tuple(d["style_prompts"]), tuple(d["negative_prompts"]), d["style_hint"])
+                  tuple(d["style_prompts"]), tuple(d["negative_prompts"]), d["style_hint"], d.get("shapes", "20 to 35"))
 
 
 def list_domains() -> list[str]:

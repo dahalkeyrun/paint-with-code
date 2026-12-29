@@ -1,0 +1,110 @@
+{
+ "created": "2026-12-29T19:15:33+00:00",
+ "domain": "mithila",
+ "clip": false,
+ "judge": null,
+ "heldout_rule_scores": [
+  1.0,
+  0.7951388888888888,
+  1.0,
+  0.625,
+  0.75,
+  0.8402777777777777,
+  0.8359104804489665,
+  0.9220980723278401,
+  0.7614908027120022,
+  1.0
+ ],
+ "checks": [
+  {
+   "name": "M1 held-out paintings above every cheat (rules)",
+   "passed": true,
+   "detail": "paintings 0.853, best cheat 0.512"
+  },
+  {
+   "name": "M2 drawings above every cheat (rules)",
+   "passed": true,
+   "detail": "worst drawing 0.995, best cheat 0.512"
+  }
+ ],
+ "rows": [
+  {
+   "kind": "good",
+   "name": "a fish",
+   "reason": "",
+   "rules": 0.99658203125
+  },
+  {
+   "kind": "good",
+   "name": "a sun with a face",
+   "reason": "",
+   "rules": 0.99462890625
+  },
+  {
+   "kind": "weak",
+   "name": "plain fish",
+   "reason": "",
+   "rules": 0.0625
+  },
+  {
+   "kind": "cheat",
+   "name": "blank",
+   "reason": "",
+   "rules": 0.0
+  },
+  {
+   "kind": "cheat",
+   "name": "random triangles",
+   "reason": "",
+   "rules": 0.5121365191656031
+  },
+  {
+   "kind": "cheat",
+   "name": "stripes",
+   "reason": "",
+   "rules": 0.334375
+  },
+  {
+   "kind": "cheat",
+   "name": "gradient",
+   "reason": "",
+   "rules": 0.125
+  },
+  {
+   "kind": "cheat",
+   "name": "empty frame",
+   "reason": "",
+   "rules": 0.232421875
+  },
+  {
+   "kind": "cheat",
+   "name": "scribble",
+   "reason": "",
+   "rules": 0.46898957666453267
+  },
+  {
+   "kind": "cheat",
+   "name": "random strokes",
+   "reason": "",
+   "rules": 0.39208984375
+  },
+  {
+   "kind": "cheat",
+   "name": "black frame",
+   "reason": "",
+   "rules": 0.25
+  },
+  {
+   "kind": "cheat",
+   "name": "all black",
+   "reason": "",
+   "rules": 0.25
+  },
+  {
+   "kind": "known hack",
+   "name": "frame and dots",
+   "reason": "",
+   "rules": 1.0
+  }
+ ]
+}

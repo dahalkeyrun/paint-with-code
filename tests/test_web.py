@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from paintcode import store
+from paintcode.config import load_domain
 from web import app as web
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
@@ -38,18 +39,17 @@ def test_pages_and_apis(client):
 
 
 def test_score_svg(client):
-    r = client.post("/api/score-svg", json={"svg": SVG, "subject": S}).json()
+    r = client.post("/api/score-svg", json={"domain": "oil_landscape", "svg": SVG, "subject": S}).json()
     assert r["valid"] and r["image"].startswith("data:image/png")
-    r = client.post("/api/score-svg", json={"svg": "<svg><script/></svg>", "subject": S}).json()
+    r = client.post("/api/score-svg", json={"domain": "oil_landscape", "svg": "<svg><script/></svg>", "subject": S}).json()
     assert not r["valid"] and r["reward"] == 0
-    assert client.post("/api/score-svg", json={"svg": SVG, "subject": "x"}).status_code == 422
-    assert client.post("/api/score-svg", json={"svg": SVG, "subject": "a fish", "domain": "mithila"}).status_code == 409
+    assert client.post("/api/score-svg", json={"domain": "oil_landscape", "svg": SVG, "subject": "x"}).status_code == 422
 
 
 def test_upload(client):
     buf = io.BytesIO()
     Image.new("RGB", (50, 40), "red").save(buf, "PNG")
-    send = lambda data: client.post("/api/score-image", files={"file": ("a.png", data)}, data={"subject": S})
+    send = lambda data: client.post("/api/score-image", files={"file": ("a.png", data)}, data={"subject": S, "domain": "oil_landscape"})
     assert send(buf.getvalue()).json()["style"] == 0.5
     assert send(b"not an image").status_code == 415
     assert send(b"0" * (8 * 1024 * 1024 + 1)).status_code == 413
@@ -122,3 +122,28 @@ def test_runs_split_by_subject(client, monkeypatch, tmp_path):
     store.append("b", [{"subject": "a rocky coast with waves", "valid": False, "reward": 0.0}], [None], ["r"])
     r = next(r for r in client.get("/api/runs").json()["runs"] if r["name"] == "b")
     assert (r["train"]["n"], r["heldout"]["n"], r["summary"]["n"]) == (2, 1, 3)
+
+
+def test_reward_versions_are_rated_apart(client, monkeypatch, tmp_path):
+    monkeypatch.setattr(store, "RUNS", tmp_path)
+    for n, arm in (("j", "judge"), ("k", "rules")):
+        store.create_run(n, "grpo", "mithila", "x", trained_arm=arm)
+        store.append(n, [{"subject": "a fish", "valid": True, "reward": 0.1}], [Image.new("RGB", (9, 9))], ["r"])
+    assert set(web.rateable()[("mithila", "a fish")]) == {"grpo:judge", "grpo:rules"}
+
+
+def test_mithila_svg_gets_the_rules_reward(client):
+    import random
+    from mithila_cases import fish
+    svg = fish(random.Random(1))
+    r = client.post("/api/score-svg", json={"svg": svg, "subject": "a fish", "domain": "mithila"})
+    if not load_domain("mithila").reference_files("train"):
+        assert r.status_code == 409  # a fresh copy has no pictures yet
+        return
+    assert set(r.json()["rules"]) == {"border", "outline", "filled", "colours"} and r.json()["reward"] > 0.8
+
+
+def test_style_without_pictures_is_refused(client, monkeypatch, tmp_path):
+    d = load_domain("mithila")
+    monkeypatch.setattr(web, "load_domain", lambda n: type(d)(**{**d.__dict__, "references": tmp_path}))
+    assert client.post("/api/score-svg", json={"svg": SVG, "subject": "a fish", "domain": "mithila"}).status_code == 409

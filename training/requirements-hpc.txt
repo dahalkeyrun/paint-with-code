@@ -1,0 +1,14 @@
+trl==1.19.0
+peft==0.22.0
+transformers==5.24.1
+datasets==5.2.0
+accelerate==1.16.0
+bitsandbytes
+# Qwen3.5-35B-A3B is a multimodal class and needs these even for text only
+torchvision
+av
+num2words
+pillow
+numpy
+resvg-py==0.5.0
+defusedxml==0.7.1

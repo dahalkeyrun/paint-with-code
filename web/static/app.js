@@ -25,6 +25,7 @@ async function api(path, opts) {
 const num = (v, d = 3) => v === null || v === undefined ? "not scored" : Number(v).toFixed(d);
 const pct = v => v === null || v === undefined ? "none" : Math.round(v * 100) + "%";
 const METHOD = { handwritten: "Hand-coded test", base: "Base model", best_of_n: "Best of N", sft: "SFT", grpo: "GRPO (RL)", smoke: "Setup check", rollout: "Training samples" };
+const methodName = m => { const [k, arm] = m.split(":"); return (METHOD[k] || k) + (arm ? `, trained on ${arm}` : ""); };
 const note = t => el("div", { class: "note" }, t);
 const show = (...k) => view.replaceChildren(...k.flat(Infinity).filter(x => x !== null && x !== undefined));
 const head = (title, text, extra) => el("header", {}, el("h1", {}, title), text ? el("p", { class: "lede" }, text) : null, extra || null);
@@ -70,7 +71,7 @@ async function gallery() {
   const cur = order.find(r => r.name === wanted) || order[0];
   const { meta, samples } = await api(`/api/runs/${encodeURIComponent(cur.name)}`);
   const pick = el("select", { id: "run", onchange: e => location.hash = `gallery?run=${e.target.value}` },
-    order.map(r => el("option", { value: r.name, selected: r.name === cur.name }, `${METHOD[r.method]}: ${r.name}`)));
+    order.map(r => el("option", { value: r.name, selected: r.name === cur.name }, `${methodName(r.trained_arm ? `${r.method}:${r.trained_arm}` : r.method)}: ${r.name}`)));
   const s = cur.summary;
   page(head("Gallery", "Each picture is the rendered output of SVG code written by the model. Select a picture to see its scores and code."),
     el("div", { class: "controls" }, el("div", {}, el("label", { htmlFor: "run" }, "Run"), pick),
@@ -88,7 +89,7 @@ async function compare() {
   const { runs, human } = await api("/api/runs");
   const real = runs.filter(r => !["handwritten", "smoke", "rollout"].includes(r.method));
   const rows = (real.length ? real : runs).flatMap(r => [["Train", r.train], ["Held-out", r.heldout]].filter(([, x]) => x.n)
-    .map(([g, x]) => [METHOD[r.method], r.name, g, x.n, pct(x.valid_rate), num(x.reward), num(x.style), num(x.subject_score), num(x.heldout_dino)]));
+    .map(([g, x]) => [methodName(r.trained_arm ? `${r.method}:${r.trained_arm}` : r.method), r.name, g, x.n, pct(x.valid_rate), num(x.reward), num(x.style), num(x.subject_score), num(x.heldout_dino)]));
   const h = Object.entries(human);
   page(head("Compare methods", "Training optimises the reward, so a higher reward alone proves nothing. Read it together with the held-out score, the valid rate and the blind ratings."),
     real.length ? null : note("No experiment runs yet. The rows below are only setup checks and hand-coded drawings."),
@@ -96,14 +97,14 @@ async function compare() {
     table(["Method", "Run", "Subjects", "Samples", "Valid", "Reward", "Style", "Subject", "Held-out"], rows),
     el("p", { class: "lede" }, "Style, subject and held-out are means over valid samples only. Reward counts rejected samples as 0."),
     el("h2", {}, "Table 2. Blind human ratings"),
-    h.length ? table(["Method", "Wins", "Comparisons", "Win rate"], h.map(([m, t]) => [METHOD[m], t.wins, t.comparisons, pct(t.wins / t.comparisons)]))
+    h.length ? table(["Method", "Wins", "Comparisons", "Win rate"], h.map(([m, t]) => [methodName(m), t.wins, t.comparisons, pct(t.wins / t.comparisons)]))
       : el("p", {}, "No ratings yet. Collect them on the Rate page."));
 }
 
 async function tryIt() {
   const domains = (await api("/api/domains")).filter(d => d.references.train > 0);
   const d = domains[0];
-  if (!d) return page(head("Try the scorer"), note("No style has reference images yet. Run scripts/fetch_references.py first."));
+  if (!d) return page(head("Try the scorer"), note("No style has reference images yet. Run scripts/build_mithila.py first."));
   const subject = id => el("select", { id }, [...d.train_subjects, ...d.heldout_subjects].map(s => el("option", {}, s)));
   const code = el("textarea", { id: "code", spellcheck: false, placeholder: '<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"> ... </svg>' });
   const file = el("input", { id: "file", type: "file", accept: "image/png,image/jpeg,image/webp" });
@@ -117,7 +118,7 @@ async function tryIt() {
     const r = await api("/api/score-svg", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ svg: code.value, subject: s1.value, domain: d.name }) });
     if (!r.valid) return [note(`Rejected: ${r.reason}. Rejected code gets reward 0.`)];
     return [el("img", { src: r.image, alt: "Your rendered painting" }), el("p", { class: "big" }, num(r.reward)),
-      scores([["Style", r.style], ["Subject", r.subject_score], ["References", r.reference], ["Coverage", r.coverage]])];
+      scores([["Subject", r.subject_score], ...Object.entries(r.rules).map(([k, v]) => [k[0].toUpperCase() + k.slice(1), v]), ["Style (CLIP)", r.style], ["References (CLIP)", r.reference]])];
   }) }, "Paint and score");
   const b2 = el("button", { class: "act", onclick: () => go(b2, out2, async () => {
     if (!file.files[0]) throw new Error("Choose an image first.");
@@ -152,13 +153,13 @@ async function tests() {
 }
 
 async function references() {
-  const domains = (await api("/api/domains")).sort((a, b) => b.references.train - a.references.train);
+  const domains = await api("/api/domains");
   const blocks = await Promise.all(domains.map(async d => {
     const refs = d.references.train > 0 ? await api(`/api/references/${d.name}`) : [];
     return [el("h2", {}, d.title), el("p", { class: "lede" }, `${d.references.train} used by the scorer in training, ${d.references.heldout} held out for evaluation.`),
       refs.length ? el("div", { class: "refs" }, refs.map(r => el("figure", {},
         el("img", { class: "pic", src: `/api/references/${d.name}/${r.file}`, alt: r.title, loading: "lazy" }),
-        el("figcaption", { class: "cap" }, el("b", {}, r.title), `. ${r.artist}, ${r.date}. ${r.license}, ${r.split === "train" ? "training" : "held out"}. `,
+        el("figcaption", { class: "cap" }, el("b", {}, r.title), `. ${r.artist === "unknown" ? "Artist unknown" : r.artist}, ${r.date}. ${r.license}, ${r.split === "train" ? "training" : "held out"}. `,
           el("a", { href: r.source_url, target: "_blank", rel: "noopener noreferrer" }, "Source"))))) : note("No images yet. See data/AGENTS.md for how to add them.")];
   }));
   page(head("Reference paintings", "Real paintings of each style. The scorer compares every drawing with the training set; the held-out set is used only for evaluation. The model never sees either."), ...blocks);

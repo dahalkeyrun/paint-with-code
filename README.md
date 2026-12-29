@@ -1,17 +1,17 @@
 # Paint with code
 
-A small language model writes SVG drawing code. The code becomes a picture, a scorer judges the
-picture, and reinforcement learning (GRPO) uses that score to improve the model. The first style is
-**oil landscapes**. The design lets another style (for example Mithila) be added by changing
-references, prompts and texture.
+A language model paints **Mithila** pictures by writing SVG drawing code. The code becomes a picture, the picture is
+compared with real Mithila paintings, and reinforcement learning (GRPO) uses that score to improve the model.
+Oil landscapes were the first test style and still work.
 
-This is a one-week university pilot study on free hardware.
-**Status: the pipeline, web app and one GPU training step work. No model has been trained yet.** See [docs/02-progress.md](docs/02-progress.md).
+Plan: [research/plan.md](research/plan.md). Running on a GPU cluster: [hpc/README.md](hpc/README.md).
+Thanks to the artists of our reference paintings: [credits](research/images/CREDITS.md).
+**Status: everything except the GPU part is ready and tested. No model has been trained yet.** See [docs/02-progress.md](docs/02-progress.md).
 
 ```
-prompt -> small coding model -> SVG code -> safety gate -> render (flat) -> CLIP scorer -> reward
+prompt -> small coding model -> SVG code -> safety gate -> render (flat) -> judge, rules, CLIP -> reward
                 ^                                              |                              |
-                |                                              +-> oil texture -> web app     |
+                |                                              +-> web app                    |
                 +------------------------------ GRPO update <---------------------------------+
 ```
 
@@ -34,7 +34,7 @@ Needs [uv](https://docs.astral.sh/uv/). No GPU is needed for the app. First use 
 
 ```bash
 uv sync --all-extras
-uv run pytest                      # 70 tests
+uv run pytest                      # 93 tests
 uv run python -m web.app           # open http://127.0.0.1:8000
 ```
 

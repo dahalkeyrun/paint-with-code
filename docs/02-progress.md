@@ -1,5 +1,27 @@
 # 2. Progress log (newest first)
 
+## 2026-12-30 - Mithila: everything except the GPU part
+
+Pictures: 36 paintings kept, 26 for training and 10 held out. 8 have a named artist or studio (Bharti Dayal, Bhuvana Meenakshi, Janakpur Art, Sunaina Thakur); for the other 28 the source gives no name. 3 are recorded as made in Nepal.
+Labels were made by eye by an AI agent; no person has checked them. Not used although found: six Janakpur Women's Development
+Center works on Commons, because their "copyright expired" tags cannot be right for living painters.
+
+Added: rules, pairwise judge, three rewards, Mithila test drawings and cheats, 35B loading (bf16, several GPUs, optional 4-bit), a stop if LoRA
+misses a layer, HPC job files. The app opens with Mithila and rates each reward version as its own method.
+
+| Check on the laptop | Result |
+|---|---|
+| `validate_mithila.py`, rules only | pass: held-out paintings 0.853 on average, hand-coded drawings 0.995 or more, best cheat 0.512 |
+| Known hack: good border, random dots inside | rules give it **1.000**. Rules alone can be cheated |
+| Gond paintings under the rules | 0.62-0.83, so the rules do not separate Gond from Mithila well |
+| Tests | 93 passed (fake CLIP and fake judge) |
+| `hpc/job.sh` | dry run with stand-in programs for 1, 2 and 3 GPUs |
+| App pages | headless Chromium, no errors |
+
+The rules were adjusted twice while looking at 22 training and held-out paintings, so 0.853 is not an independent result.
+**Not tested:** anything on a GPU, the 35B model, 4-bit, the real judge, CLIP on Mithila, `hpc/setup.sh`, and rating with real pairs.
+Time per run in `hpc/README.md` is calculated from the open version of the base work, not measured.
+
 ## 2026-12-30 - plain academic UI
 
 The user asked for a clean, plain UI in an academic style.

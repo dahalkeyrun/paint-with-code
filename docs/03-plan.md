@@ -1,5 +1,7 @@
 # 3. Step-by-step plan
 
+> **Old plan (oil landscapes).** The project moved to Mithila painting on 2026-12-30. Use [research/plan.md](../research/plan.md).
+
 Deadline: **Sunday 6 December 2026**, possibly 2-3 days more. Do tasks in order. Do not skip a "Done when".
 Who: **U** = the user must do it, **A** = an AI agent can do it.
 

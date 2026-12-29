@@ -11,12 +11,12 @@ Rules:
 - Use only plain attributes such as fill, stroke, stroke-width, opacity, transform. No style, class, id, text, image, filter, gradient or script.
 - Colours must be hex such as #4a7ab0.
 - The first shape is a rect that fills the whole canvas.
-- Use 20 to 35 shapes. Close the </svg> tag.
+- Use {shapes} shapes. Close the </svg> tag.
 {hint}"""
 
 
 def build_messages(domain: Domain, subject: str) -> list[dict[str, str]]:
     return [
-        {"role": "system", "content": SYSTEM.format(hint=domain.style_hint)},
+        {"role": "system", "content": SYSTEM.format(hint=domain.style_hint, shapes=domain.shapes)},
         {"role": "user", "content": f"Paint {subject}."},
     ]

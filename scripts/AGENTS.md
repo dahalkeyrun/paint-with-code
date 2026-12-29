@@ -3,6 +3,9 @@
 | Script | Use |
 |---|---|
 | `fetch_references.py` | `candidates`, then `build` |
+| `build_mithila.py` | build the Mithila set, manifest and `CREDITS.md` from `data/curation/mithila.csv`; `--download` fetches missing originals |
+| `validate_mithila.py` | checks the Mithila rewards; rules only on the laptop, CLIP and judge on the HPC |
+| `mithila_cases.py` | hand-coded Mithila-like drawings and cheats; not model output |
 | `validate_scorer.py` | four pass criteria on hand-coded drawings |
 | `check_seeds.py` | the same idea on new random seeds, plus the evaluator check |
 | `make_demo.py` | demo run (already in git; refuses to overwrite) |

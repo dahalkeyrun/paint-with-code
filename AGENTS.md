@@ -1,11 +1,11 @@
 # Rules for AI agents
 
-Read this file, then `docs/10-architecture.md` (diagrams), `docs/02-progress.md`, then the next unfinished task in `docs/03-plan.md`.
+Read this file, then `docs/10-architecture.md` (diagrams), `docs/02-progress.md`, then the next open step in `research/plan.md` section 6 (`docs/03-plan.md` is the old oil plan).
 Also read the `AGENTS.md` inside any folder you edit. If instructions conflict, the user wins, then this file.
 
 ## What this project is
-A small model writes SVG. `gate.py` checks it, `render.py` draws it, `scorer.py` scores it,
-GRPO trains on the reward. Deadline: Sunday 6 December 2026, possibly extended 2-3 days.
+A model writes SVG in the style of Mithila painting. `gate.py` checks it, `render.py` draws it, `arms.py` scores it
+with a judge, rules and CLIP, and GRPO trains on the reward. Oil landscapes are the older test style. Deadline: Sunday 6 December 2026, possibly extended 2-3 days.
 
 ## Work loop
 1. `git status` and `git pull`. Stop and ask if there are changes you did not make.
@@ -43,7 +43,7 @@ GRPO trains on the reward. Deadline: Sunday 6 December 2026, possibly extended 2
 uv sync --all-extras                          # install
 uv run pytest                                 # tests, a few seconds
 uv run python scripts/preflight.py            # rules check, before every commit and push
-uv run python scripts/validate_scorer.py      # about 3 minutes on the laptop
+uv run python scripts/validate_mithila.py     # rules only, seconds; CLIP and judge run on the HPC
 uv run python -m web.app                      # http://127.0.0.1:8000
 ```
 

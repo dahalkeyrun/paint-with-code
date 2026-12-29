@@ -8,12 +8,13 @@
 | `kaggle_t3.ipynb` | T3 step 1, validity check | submitted 2026-12-01, see the progress log |
 | `kaggle_t3b`, `t5`, `t7a`, `t7b` | one notebook per later task | never executed; only their syntax and options are tested |
 | `make_notebooks.py` | writes those four | edit this, not the notebooks |
+| `requirements-hpc.txt` | versions for the HPC, installed by `hpc/setup.sh` | not installed yet |
 | `requirements-kaggle.txt` | pinned versions | worked on Kaggle in T2 |
 
 Do
-- Follow `docs/05-kaggle-guide.md`. Run the 1-step test, then 30 steps, then the long run.
-- Use one GPU (`CUDA_VISIBLE_DEVICES=0` is already set). Two visible GPUs make Trainer use DataParallel.
-- Keep `fp16`. A T4 has no useful bf16.
+- HPC and the 35B model: follow `hpc/README.md`. Kaggle and the 1.5B model: follow `docs/05-kaggle-guide.md`. Run the 1-step test, then 30 steps, then the long run.
+- Kaggle: use one GPU (`CUDA_VISIBLE_DEVICES=0` is the default; `hpc/job.sh` sets its own). Two visible GPUs make Trainer use DataParallel.
+- Precision is chosen by the script: bf16 where the GPU has it, else fp16.
 - Save every 10 steps and download `outputs/` before the session ends.
 - Look at the pictures, not only the reward.
 

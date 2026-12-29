@@ -1,14 +1,36 @@
 {
   "name": "mithila",
   "title": "Mithila painting",
-  "status": "not_ready",
+  "status": "active",
   "references": "data/references/mithila",
   "texture": "none",
   "subjects": {
-    "train": ["a fish", "a peacock", "an elephant", "a tree with leaves", "a sun with a face", "a lotus flower"],
-    "heldout": ["a turtle", "a bird on a branch"]
+    "train": [
+      "a fish",
+      "a peacock",
+      "an elephant",
+      "a tree with leaves",
+      "a sun with a face",
+      "a lotus flower"
+    ],
+    "heldout": [
+      "a turtle",
+      "a bird on a branch"
+    ]
   },
-  "style_prompts": ["a Mithila folk painting", "a Madhubani painting with bold outlines and patterns", "a Mithila painting with a decorative border"],
-  "negative_prompts": ["a blank canvas", "random abstract shapes", "a simple flat clipart icon", "an empty decorative frame", "a photograph", "a child's scribble"],
-  "style_hint": "Use bold black outlines, flat bright colours, a patterned border, and fill empty space with small leaves, dots and lines."
+  "style_prompts": [
+    "a Mithila folk painting",
+    "a Madhubani painting with bold outlines and patterns",
+    "a Mithila painting with a decorative border"
+  ],
+  "negative_prompts": [
+    "a blank canvas",
+    "random abstract shapes",
+    "a simple flat clipart icon",
+    "an empty decorative frame",
+    "a photograph",
+    "a child's scribble"
+  ],
+  "style_hint": "Style: Mithila folk painting. Draw one large subject in the middle, seen from the side, with a big almond eye if it is a creature. Give every shape a dark outline (stroke #1a1410) and a flat bright fill: red, yellow, green, blue or orange. Fill bodies with rows of lines, scales or dots. Fill the empty space with small leaves, flowers, fish or dots. Finish with a border on all four sides made of repeated triangles or flowers between two dark lines.",
+  "shapes": "40 to 120"
 }

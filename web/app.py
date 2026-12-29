@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field
 
 from paintcode import store
 from paintcode.config import REPORTS, ROOT, list_domains, load_domain
+from paintcode.arms import score_arm
 from paintcode.reward import MIN_COVERAGE, WEIGHTS, score_replies
 
 MAX_UPLOAD = 8 * 1024 * 1024
@@ -174,7 +175,7 @@ def report_image(file: str):
 class SvgIn(BaseModel):
     svg: str = Field(max_length=60_000)
     subject: str = Field(max_length=200)
-    domain: str = Field(default="oil_landscape", max_length=60)
+    domain: str = Field(default="mithila", max_length=60)
 
 
 @app.post("/api/score-svg")
@@ -183,17 +184,21 @@ def score_svg(body: SvgIn):
     from paintcode.gate import check
     if not (g := check(body.svg)).ok:  # answer fast without loading models
         return {"valid": False, "reason": g.reason, "reward": 0.0, "image": None}
-    rows, images = score_replies([body.svg], [body.subject], d, get_scorer(d))
+    if d.name == "mithila":  # the judge needs a GPU, so the app shows the rules version of the reward
+        rows, images = score_arm([body.svg], [body.subject], d, get_scorer(d), "rules")
+    else:
+        rows, images = score_replies([body.svg], [body.subject], d, get_scorer(d))
     r = rows[0]
     out = {k: r[k] for k in ("valid", "reason", "shapes", "reward", "style", "subject_score",
                              "reference", "coverage")}
+    out["rules"] = {k[5:]: v for k, v in r.items() if k.startswith("rule_")}
     out["image"] = png_url(images[0]) if images[0] is not None else None
     return out | {"weights": WEIGHTS, "min_coverage": MIN_COVERAGE}
 
 
 @app.post("/api/score-image")
 def score_image(file: UploadFile = File(...), subject: str = Form(..., max_length=200),
-                domain: str = Form("oil_landscape", max_length=60)):
+                domain: str = Form("mithila", max_length=60)):
     d = domain_or_error(domain, subject)
     data = file.file.read(MAX_UPLOAD + 1)
     if len(data) > MAX_UPLOAD:
@@ -213,6 +218,12 @@ def score_image(file: UploadFile = File(...), subject: str = Form(..., max_lengt
             "reference": parts["reference"], "heldout_dino": get_evaluator(d).score([img])[0]}
 
 
+def label(meta: dict) -> str:
+    """Pictures from models trained with different rewards are rated as different methods."""
+    arm = meta.get("trained_arm")
+    return f"{meta['method']}:{arm}" if arm else meta["method"]
+
+
 def rateable() -> dict[tuple[str, str], dict[str, list]]:
     out: dict[tuple[str, str], dict[str, list]] = {}
     for n in store.list_runs():
@@ -220,7 +231,7 @@ def rateable() -> dict[tuple[str, str], dict[str, list]]:
         if m["method"] in RATED_METHODS:
             for s in store.load_samples(n):
                 if s["image"]:
-                    out.setdefault((m["domain"], s["subject"]), {}).setdefault(m["method"], []).append((n, s))
+                    out.setdefault((m["domain"], s["subject"]), {}).setdefault(label(m), []).append((n, s))
     return {k: v for k, v in out.items() if len(v) > 1}
 
 

@@ -7,12 +7,13 @@
 Rebuild oil: `uv run python scripts/fetch_references.py candidates` then `... build`.
 Museum search returns wrong images, so a person or agent must **look at every image** before adding its id.
 
-Adding Mithila (only after the oil results exist):
-1. Use images with a clear licence. A Creative Commons licence on a photo may not cover the painting in it,
-   so prefer your own photos taken with the artist's written permission.
-2. Put at least 30 JPGs in `references/mithila/train` and 8 different ones in `heldout`.
-3. Write `references/mithila/manifest.csv` with the same columns as the oil one.
-4. Decide with the user whether the images may be in git. They are ignored by default.
-5. Add Mithila test drawings and cheats, pass the scorer checks, then set `"status": "active"` in `domains/mithila.json`.
+Mithila: `curation/mithila.csv` is the one table of labels, artists, licences, split and crop corners. Edit it, then run
+`uv run python scripts/build_mithila.py` (add `--download` on a new machine). It writes the pictures, `manifest.csv` and
+`research/images/CREDITS.md`. The pictures are not in git, because a licence on a photo may not cover the painting in it.
+- Write `unknown` when the source does not name the artist. Never guess a name.
+- The same artist or collection (`group`) must not be in both splits; the script refuses.
+- `labelled_by` is "AI, by eye". A person who checks a row sets `checked_by_person` to yes.
+- Not used: six Janakpur Women's Development Center works on Commons (MAS museum). Their "copyright expired" tags cannot be
+  right for living painters. Ask the center for permission first.
 
 Do not: use WikiArt (unknown licence), copy one image into both splits, or generate references with AI.
