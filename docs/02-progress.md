@@ -1,5 +1,18 @@
 # 2. Progress log (newest first)
 
+## 2026-12-30 - plain academic UI
+
+The user asked for a clean, plain UI in an academic style.
+- Removed: painting headers, glass bars, grain, shadows, web fonts, the theme button. Deleted `web/static/art/` (6 copies of train
+  references), `web/static/fonts/` and `theme.js`. The originals in `data/references/` are unchanged.
+- New look: one column, system serif text, paper-style tables (rules above, below and under the header), numbers right-aligned,
+  pictures with a thin border and a caption. Dark mode follows the system setting.
+- No change to `app.py`, the API, blind rating rules, gate, renderer, scorer or results.
+- Checked: all 7 pages and the detail dialog in headless Chromium (Playwright), light and dark, no browser errors. Two bugs found
+  that way and fixed: empty blocks printed as "null", and pictures with a one-line caption sat 10 px lower.
+- Not tested: real scoring on the Try it page (it would load CLIP on the laptop), and the Rate pages with real pairs (no runs exist).
+- `docs/images/app_gallery.png` replaced with the new look.
+
 ## 2026-12-01 - T3 step 1 result: validity passes, pictures do not
 
 Kaggle `paintcode-t3` version 1 left the queue and ran 792.6 s on T4 x2. Run `base-try1`, method `smoke`, 48 samples, code 16b44d0, seed 0.

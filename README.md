@@ -67,5 +67,5 @@ scorer test results, the reference paintings, and blind human rating.
 
 ## Licences
 
-Fonts: Young Serif and Instrument Sans (SIL OFL). Oil references and page headers are CC0 from the [Cleveland Museum of Art](https://www.clevelandart.org/open-access); see
+Oil references are CC0 from the [Cleveland Museum of Art](https://www.clevelandart.org/open-access); see
 `data/references/oil_landscape/manifest.csv`. The example image above is CC BY 4.0. This project's own code has no licence yet.

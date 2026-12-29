@@ -10,10 +10,12 @@ Do
 - Label hand-coded, setup-check and training-sample runs clearly, and keep them out of Compare and Rate.
 - Open the page in a browser and look at it after changing it.
 
-Look
-- White ground with light grain, or the dark theme. Change colours only through the variables at the top of `style.css`.
-- Headers are CC0 oil paintings from the train references (`static/art/art.json`), always credited.
-- Glass only on top of a painting. No frames or gradients around paintings. Fonts are self-hosted (OFL).
+Look (plain academic style, chosen by the user on 2026-12-30)
+- One narrow column, serif text, white ground. Dark mode follows the system setting; there is no toggle.
+- Tables in paper style: a rule above, below and under the header only. Numbers right-aligned.
+- Pictures are figures: thin 1 px border and a short caption. No shadows, gradients, glass, grain, hero images or animation.
+- One muted link colour. Change colours only through the variables at the top of `style.css`.
+- System fonts only. Do not add web fonts, icons or decorative images.
 
 Do not
 - Use `innerHTML`, save uploads, expose the server publicly, or add a framework.
